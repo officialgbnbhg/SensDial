@@ -63,6 +63,9 @@ input,select{width:100%;height:48px;font:16px Inter,sans-serif;padding:0 12px;bo
 .out{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px 20px}
 .out .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
 .out .row:last-child{border-bottom:0}
+.out button.row{width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:0;min-height:0;margin:0;padding:13px 8px;transition:background .12s}
+.out button.row:hover,.out button.row:focus-visible{background:rgba(255,255,255,.05)}.out button.row[aria-pressed=true]{cursor:default}.out button.row[aria-pressed=true]:hover{background:none}
+.out button.row .use{font-size:12px;color:var(--mute);margin-left:8px;opacity:0;transition:opacity .12s}.out button.row:hover .use,.out button.row:focus-visible .use{opacity:1}
 .out .num{font-size:24px;font-weight:600;white-space:nowrap}
 .out .cm{font-size:14px;color:var(--mute);text-align:center;padding:12px 0 4px}
 .tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:32px}
@@ -135,10 +138,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
    <h2>One feel in every game</h2>
    <p class="mute">Every game turns a different amount per bit of mouse movement. SensDial converts using cm/360, how far your mouse travels for a full turn, so your muscle memory carries over exactly. Try it with your own numbers.</p>
    <div class="form">
-    <div><label for="cg">Your game</label><select id="cg"></select></div>
+    <div><label for="cg">Converting from</label><select id="cg"></select></div>
     <div><label for="cs">Sens</label><input id="cs" type="number" step="0.001" min="0.001" value="0.35" inputmode="decimal"></div>
     <div><label for="cd">Mouse DPI</label><input id="cd" type="number" step="50" min="100" value="800" inputmode="numeric"></div>
    </div>
+   <p class="tiny" id="cnote" style="margin-top:12px">Switching games keeps your feel: the sens converts with it. Click any game on the right to convert from that value instead.</p>
   </div>
   <div class="out" id="cout" aria-live="polite"></div>
  </div>
@@ -224,7 +228,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 </section>
 
 <footer>
- <div class="wrap"><span>SensDial v1.10 · <a href="patch-notes.html">Patch notes</a> · <a href="https://github.com/officialgbnbhg/SensDial/issues/new" target="_blank" rel="noopener">Send feedback</a> · <a href="https://ko-fi.com/officialgb" target="_blank" rel="noopener">Support on Ko-fi</a></span><span>Made for players who want the right number, not a guess.</span></div>
+ <div class="wrap"><span>SensDial v1.10.1 · <a href="patch-notes.html">Patch notes</a> · <a href="https://github.com/officialgbnbhg/SensDial/issues/new" target="_blank" rel="noopener">Send feedback</a> · <a href="https://ko-fi.com/officialgb" target="_blank" rel="noopener">Support on Ko-fi</a></span><span>Made for players who want the right number, not a guess.</span></div>
 </footer>
 
 <script>
@@ -232,11 +236,22 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 const GAMES={val:{n:'Valorant',yaw:0.07,dp:3},cs2:{n:'CS2',yaw:0.022,dp:3},cod:{n:'Call of Duty',yaw:0.0066,dp:2},fn:{n:'Fortnite',yaw:0.005555,dp:1,u:'%'},apex:{n:'Apex Legends',yaw:0.022,dp:2},ow2:{n:'Overwatch 2',yaw:0.0066,dp:2},mr:{n:'Marvel Rivals',yaw:0.0175,dp:2},r6:{n:'Rainbow Six Siege',yaw:0.00572957795,dp:1},finals:{n:'The Finals',yaw:0.001,dp:1},dl:{n:'Deadlock',yaw:0.044,dp:3},rust:{n:'Rust',yaw:0.1125,dp:3}};
 const $=id=>document.getElementById(id);
 $('cg').innerHTML=Object.entries(GAMES).map(([k,g])=>`<option value="${k}">${g.n}</option>`).join('');
-function conv(){const g=GAMES[$('cg').value],s=parseFloat($('cs').value),d=parseFloat($('cd').value);
+let prevG=$('cg').value,exact=null;
+const shown=(v,x)=>+v.toFixed(x.dp);
+const curSens=()=>{const t=parseFloat($('cs').value);return exact&&exact.g===$('cg').value&&t===exact.shown?exact.v:t};
+function setSource(k,v,note){const x=GAMES[k];$('cg').value=k;prevG=k;exact={g:k,v,shown:shown(v,x)};$('cs').value=exact.shown;
+ const st=x.dp>=3?0.001:x.dp===2?0.01:0.1;$('cs').step=st;conv();if(note)$('cnote').textContent=note}
+function conv(){const g=GAMES[$('cg').value],s=curSens(),d=parseFloat($('cd').value);
  if(!(s>0&&d>0)){$('cout').innerHTML='<div class="cm">Enter a sens and DPI.</div>';return}
  const cm=360/(g.yaw*s*d)*2.54;
- $('cout').innerHTML=Object.values(GAMES).map(x=>{const v=s*g.yaw/x.yaw;return`<div class="row"><span>${x.n}</span><span class="num"${x===g?' style="color:var(--red)"':''}>${v.toFixed(x.dp)}${x.u||''}</span></div>`}).join('')+`<div class="cm">All of these are <b class="num">${cm.toFixed(1)} cm</b> per 360° at ${d} DPI</div>`}
-for(const id of ['cg','cs','cd'])$(id).addEventListener('input',conv);conv();
+ $('cout').innerHTML=Object.entries(GAMES).map(([k,x])=>{const v=s*g.yaw/x.yaw,me=x===g;return`<button type="button" class="row" data-g="${k}" data-v="${v}" aria-pressed="${me}"${me?' aria-label="'+x.n+', the game you are converting from"':' aria-label="Convert from '+x.n+' at '+v.toFixed(x.dp)+(x.u||'')+'"'}><span>${x.n}${me?'':'<span class="use">use this</span>'}</span><span class="num"${me?' style="color:var(--red)"':''}>${v.toFixed(x.dp)}${x.u||''}</span></button>`}).join('')+`<div class="cm">All of these are <b class="num">${cm.toFixed(1)} cm</b> per 360° at ${d} DPI</div>`}
+$('cg').addEventListener('change',()=>{const ng=$('cg').value,old=GAMES[prevG],s=curSens();
+ if(ng!==prevG&&s>0){const v=s*old.yaw/GAMES[ng].yaw;setSource(ng,v,`Kept your feel: ${s.toFixed(old.dp)}${old.u||''} in ${old.n} is ${v.toFixed(GAMES[ng].dp)}${GAMES[ng].u||''} in ${GAMES[ng].n}. Type a new number to start fresh.`)}else{prevG=ng;conv()}});
+const NOTE0=$('cnote').textContent;$('cs').addEventListener('input',()=>{exact=null;$('cnote').textContent=NOTE0;conv()});$('cd').addEventListener('input',conv);
+$('cout').addEventListener('click',e=>{const b=e.target.closest('button.row');if(!b||b.getAttribute('aria-pressed')==='true')return;
+ const k=b.dataset.g,from=GAMES[$('cg').value],s=curSens();setSource(k,+b.dataset.v,`Now converting from ${GAMES[k].n}. Same feel as ${s.toFixed(from.dp)}${from.u||''} in ${from.n}.`);
+ const nb=$('cout').querySelector(`button[data-g="${k}"]`);if(nb)nb.focus({preventScroll:true})});
+conv();
 
 const cv=$('demo'),cx=cv.getContext('2d');let W=0,H=0;
 const fit=()=>{const d=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)};

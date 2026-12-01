@@ -4,6 +4,11 @@ SensDial was called Sens Lab until v1.8 and briefly TrueSens until v1.9.
 
 Every update, newest first. Also on the site: https://officialgbnbhg.github.io/SensDial/patch-notes.html
 
+## v1.10.1: Converter keeps your feel (December 1, 2026)
+- Switching games now converts your sens so cm/360 stays the same (0.25 Valorant becomes 0.795 CS2) instead of keeping the same number. Applies to the home page converter and the Sens finder's game picker (the Sens scorer and Practice already did this).
+- Home page converter: "Your game" renamed to "Converting from", and clicking any game in the list converts from its value.
+- Reported by Next_Signal_AI on X.
+
 ## v1.10: Practice mode and progress tracking (December 1, 2026)
 - New **Practice** tab: an endless range at any sens. Pick Mixed (rotates 10 flicks, 8 micro-adjusts and 12 seconds of tracking), Flicks, Micro-adjust or Tracking, and play for 1, 2 or 5 minutes or until you stop.
 - Live stats while you practice, then a session summary: targets hit, click accuracy, median time to hit, clean first movements, overshoot vs undershoot, and time on target while tracking. Each session is compared with your last one at the same sens, drill and length.

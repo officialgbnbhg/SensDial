@@ -345,7 +345,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <p class="tiny" id="bkMsg" aria-live="polite"></p>
  </div>
 </section>
-<footer><div class="wrap">SensDial v1.10 · <a href="https://officialgbnbhg.github.io/SensDial/patch-notes.html" target="_blank" rel="noopener">Patch notes</a> · <a href="#" data-fb="footer" target="_blank" rel="noopener">Send feedback</a><a href="#" data-kofi hidden target="_blank" rel="noopener"> · Support on Ko-fi</a> · conversions keep your cm/360 the same across games · data stays in your browser</div></footer>
+<footer><div class="wrap">SensDial v1.10.1 · <a href="https://officialgbnbhg.github.io/SensDial/patch-notes.html" target="_blank" rel="noopener">Patch notes</a> · <a href="#" data-fb="footer" target="_blank" rel="noopener">Send feedback</a><a href="#" data-kofi hidden target="_blank" rel="noopener"> · Support on Ko-fi</a> · conversions keep your cm/360 the same across games · data stays in your browser</div></footer>
 
 <script>
 {
@@ -391,7 +391,7 @@ let cfg=store.get('flickCfg',{game:'val',sens:0.35,dpi:800,mouse:'',mode:'wide'}
 $('game').innerHTML=Object.entries(GAMES).map(([k,g])=>`<option value="${k}">${g.n}</option>`).join('');
 for(const k of ['game','sens','dpi','mouse','mode'])$(k).value=cfg[k];
 function readCfg(){const s=parseFloat($('sens').value),d=parseFloat($('dpi').value);
- cfg.game=$('game').value;if(s>0)cfg.sens=s;if(d>=100)cfg.dpi=d;cfg.mouse=$('mouse').value.trim();cfg.mode=$('mode').value;store.set('flickCfg',cfg)}
+ const ng=$('game').value;if(ng!==cfg.game&&GAMES[cfg.game]&&s>0){const c=s*GAMES[cfg.game].yaw/GAMES[ng].yaw;cfg.sens=+c.toFixed(GAMES[ng].dp+1);$('sens').value=+c.toFixed(GAMES[ng].dp)}else if(s>0)cfg.sens=s;cfg.game=ng;if(d>=100)cfg.dpi=d;cfg.mouse=$('mouse').value.trim();cfg.mode=$('mode').value;store.set('flickCfg',cfg)}
 for(const k of ['game','sens','dpi','mouse','mode'])$(k).onchange=readCfg;
 function fovUI(gid,inp,note){const f=FOVS[gid]||FOVS.val;inp.disabled=!!f.fixed;inp.min=f.min||'';inp.max=f.max||'';inp.value=+fovVal(gid).toFixed(f.fixed?0:1);
  $(note).textContent=f.note+(f.v||f.h43?` That's ${Math.round(fovH(gid))}° horizontal on a 16:9 screen.`:'')+' The range is drawn at this field of view, so targets look as far away as they do in game.'}
@@ -1068,7 +1068,7 @@ if(window.matchMedia&&matchMedia('(pointer: coarse)').matches&&!matchMedia('(any
 document.addEventListener('pointerlockerror',()=>{$('status').textContent='Your browser blocked mouse capture. Click inside the range again; if it keeps failing, open SensDial in its own browser tab.'});
 $('quit').onclick=()=>{if(runMode==='practice'&&running()){prEnd();return}phase='idle';tg=null;blocks=[];bi=0;si=0;fi=0;pausedAt=0;try{document.exitPointerLock()}catch(e){}exitFS()};
 setInterval(()=>{$('quit').hidden=!(phase==='play'||phase==='ready'||phase==='paused');const qt=runMode==='practice'?'End session':'Quit run';if($('quit').textContent!==qt)$('quit').textContent=qt},250);
-const SITE='https://officialgbnbhg.github.io/SensDial/',VER='1.10',KOFI='https://ko-fi.com/officialgb';
+const SITE='https://officialgbnbhg.github.io/SensDial/',VER='1.10.1',KOFI='https://ko-fi.com/officialgb';
 // ---- share cards
 async function cardPNG(o){
  try{await Promise.all([document.fonts.load('700 120px "Chakra Petch"'),document.fonts.load('600 30px "Chakra Petch"'),document.fonts.load('500 26px Inter')])}catch(e){}
