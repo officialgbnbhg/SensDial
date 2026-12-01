@@ -1,0 +1,79 @@
+# SensDial patch notes
+
+SensDial was called Sens Lab until v1.8 and briefly TrueSens until v1.9.
+
+Every update, newest first. Also on the site: https://officialgbnbhg.github.io/SensDial/patch-notes.html
+
+## v1.9: Final name: SensDial (December 1, 2026)
+- Renamed from TrueSens to SensDial: another mouse-sensitivity project already uses the TrueSens name. Checked GitHub, the web, Steam, itch.io and app stores first this time.
+- New address: https://officialgbnbhg.github.io/SensDial/ (repo: officialgbnbhg/SensDial). Old Sens Lab and TrueSens links forward automatically.
+- Saved data carries over on the same browser.
+
+## v1.8.1: New address (December 1, 2026)
+- Moved to https://officialgbnbhg.github.io/TrueSens/ (repo: officialgbnbhg/TrueSens). Old Sens Lab links forward automatically.
+- Saved data carries over on the same browser.
+
+## v1.8: Sens Lab is now TrueSens (December 1, 2026)
+- Renamed from Sens Lab to TrueSens because another sensitivity tool already uses the Sens Lab name.
+- Same address and saved data; nothing for players to do.
+
+## v1.7: Five new games (December 1, 2026)
+- Added Apex Legends (yaw 0.022), Overwatch 2 (0.0066), Rainbow Six Siege (0.00572958 per slider unit at the default 0.02 multiplier), The Finals (0.001) and Deadlock (0.044) to the finder, scorer, converter and leaderboard. 11 games total.
+- Per-game FOV (Apex 4:3-based, Siege and The Finals vertical, converted automatically), target profiles and skill weights.
+- Hipfire conversions; Siege rounds to whole numbers; Deadlock FOV approximate.
+- Share images list five other games.
+
+## v1.6.1: Support SensDial (December 1, 2026)
+- Added a Ko-fi link (https://ko-fi.com/officialgb) to the results, the app footer and the homepage. SensDial stays free.
+
+## v1.6: Easier to read, easier to share (December 1, 2026)
+
+### New
+- **Simpler results.** Your sens, range and one next step up front; full breakdown behind a button (remembered).
+- **Share images** for results, combined results and scores, with conversions or score breakdown. Uses the share menu where supported, otherwise saves the image and copies a message with the link.
+- **Send feedback** links (results and footer) that open a GitHub issue with version, browser, raw input, game and FOV filled in.
+
+### Changed
+- Copied results and scores include the link to SensDial.
+
+## v1.5: Feels like your game (December 1, 2026)
+
+### New
+- **Field of view per game.** The range renders at your game's FOV: fixed for Valorant (103) and CS2 (about 106); from your settings for Call of Duty, Fortnite and Marvel Rivals; Rust's vertical FOV converted automatically. Saved per game and shared by finder and scorer.
+- **Game-specific targets.** Smaller targets and shorter flicks for Valorant and CS2, bigger targets and wider turns for Fortnite and Marvel Rivals, in between for Call of Duty and Rust.
+
+### Changed
+- New scorer course: older scores are labelled "old course" and kept separate; non-default FOV scores are kept separate and labelled.
+- Targets always spawn inside your view, even at narrow FOVs.
+
+## v1.4: Results you can trust (December 1, 2026)
+
+### New
+- **Sens ranges.** Results show a likely range (for example "0.158 – 0.171") next to the best guess, worked out from how much your own flicks varied. Any sens inside it aims essentially the same.
+- **Combine saved runs.** Tick two or more saved runs and press Combine to merge them into one estimate with a tighter range. Other games and DPIs are converted automatically. Disagreeing runs widen the range.
+- **Raw input check.** Warns on the range, results and score when the browser isn't giving raw mouse input, with how to fix it.
+- Version number and patch notes link in the app footer.
+
+### Changed
+- Confidence is now based on the range: High is within about ±5%, Medium within about ±12%, Low is wider.
+- Saved runs and copied results include the range.
+
+### Fixed
+- If the browser briefly refused to capture the mouse, the run could silently continue without raw input. It now waits for another click.
+
+## v1.3: Auto fullscreen (November 30, 2026)
+- The range goes fullscreen when a test or scored run starts and exits when it ends.
+
+## v1.2: Bug fixes for runs (November 30, 2026)
+- Fixed Space or Enter restarting a run.
+- Fixed sets being skipped, repeated, or jumping back.
+- Fixed double-clicks skipping the start of a set.
+- More reliable pause and resume; Quit fully resets.
+- The Sens Scorer course is identical every run.
+- Starting a new run during one asks for confirmation.
+
+## v1.1: Rust (November 30, 2026)
+- Added Rust to the finder, scorer and converter.
+
+## v1.0: Launch (November 30, 2026)
+- Sens Finder, Sens Scorer with leaderboard, five games with conversions, crosshair editor with Valorant and CS2 import and export, installable app and download.

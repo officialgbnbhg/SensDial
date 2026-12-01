@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SensDial</title>
+<meta name="description" content="Find and compare your mouse sensitivity for Valorant, CS2, Call of Duty, Fortnite, Apex Legends, Overwatch 2, Marvel Rivals, Rainbow Six Siege, The Finals, Deadlock and Rust.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#121316">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: range-day test rig — terse, measured, honest about confidence.
+IDEA: a blind calibration session: the rig hides which sens you're on, measures every flick, then reveals the curve.
+PICTURE: the live 3D flick range itself (dark stage, red targets, dotted sphere grid), then the two result curves.
+COLOUR and TYPE: ink-black stage, white, hot red #ff4655 targets, steel blue #8fb3c9 for data; Chakra Petch readouts, Inter text.
+LAYOUT: settings strip, stage full width, results (number + charts + direction table), saved runs per mouse.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f6f4,#111214);--panel:light-dark(#fff,#1b1d21);--ink:light-dark(#121316,#f1f1ee);
+--mute:light-dark(#5c6068,#9aa0a8);--line:light-dark(#dcdde0,#2c2f35);--red:#ff4655;--steel:light-dark(#3a5568,#8fb3c9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.num{font-family:"Chakra Petch",Inter,sans-serif}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+h2{font-size:28px;line-height:1.1;margin:0 0 6px}
+p{margin:0 0 10px;max-width:70ch}
+.mute{color:var(--mute)}.tiny{font-size:13px;color:var(--mute)}
+.top{background:#121316;color:#f1f1ee}.top .mute,.top .tiny{color:#a3a7ad}
+.set{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin-top:16px;align-items:end}
+label{display:block;font-size:13px;color:#a3a7ad;margin-bottom:4px}
+input,select{width:100%;height:46px;font:16px Inter,sans-serif;padding:0 12px;border-radius:8px;border:1px solid #3a3d44;background:#24262b;color:#f1f1ee}
+button{font:600 16px Inter,sans-serif;min-height:46px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.primary{background:var(--red);border-color:var(--red);color:#fff}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stagewrap{background:#0b0c0e;padding:0 max(5vw,16px) 18px}
+#stage{position:relative;max-width:1240px;margin:0 auto;aspect-ratio:16/9;max-height:72vh;width:100%;background:#0b0c0e;border-radius:12px;overflow:hidden;cursor:crosshair}
+#stage:fullscreen{max-width:none;max-height:none;border-radius:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:14px;top:10px;color:#cfd2d6;font:600 15px "Chakra Petch",sans-serif;pointer-events:none}
+.prog{max-width:1240px;margin:10px auto 0;height:6px;background:#24262b;border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+.xh{margin-top:18px;border-top:1px solid #2c2f35;padding-top:16px;display:grid;grid-template-columns:132px minmax(0,1fr);gap:16px;align-items:start}
+.xh canvas{width:132px;height:132px;border-radius:10px;background:#3a3e45;display:block}
+.xhset{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.xh details{margin-top:12px}.xh summary{cursor:pointer;font-weight:600;min-height:32px}
+.xh textarea{width:100%;min-height:74px;font:14px ui-monospace,Menlo,Consolas,monospace;padding:10px;border-radius:8px;border:1px solid #3a3d44;background:#24262b;color:#f1f1ee;resize:vertical}
+input[type=color]{padding:4px;cursor:pointer}
+.dk{background:#24262b;color:#f1f1ee;border-color:#3a3d44}
+@media(max-width:600px){.xh{grid-template-columns:minmax(0,1fr)}.xhset{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.xg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:10px}
+.xg fieldset{border:1px solid #2c2f35;border-radius:10px;padding:10px 12px 12px;margin:0}
+.xg legend{padding:0 4px}
+.xg legend label{display:flex;gap:8px;align-items:center;font:600 15px Inter,sans-serif;color:#f1f1ee;margin:0;cursor:pointer}
+.xg input[type=checkbox]{width:20px;height:20px;accent-color:#ff4655}
+.sl{margin-top:8px}.sl label{display:flex;justify-content:space-between;margin-bottom:2px}.sl output{font:600 13px "Chakra Petch",sans-serif;color:#f1f1ee}
+.sl input[type=range]{width:100%;height:28px;padding:0;border:0;background:none;accent-color:#ff4655}
+.xg fieldset.off .sl{opacity:.4}
+@media(max-width:900px){.xg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:600px){.xg{grid-template-columns:minmax(0,1fr)}}
+#results{display:none}#results.on{display:block}
+.brand{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.logo{display:inline-flex;gap:10px;align-items:center;font:700 22px "Chakra Petch",sans-serif;color:#f1f1ee}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs a.ghost{border-color:transparent;color:#a3a7ad}
+.welcome{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;background:#1c1f24;border:1px solid #2c2f35;border-left:4px solid #ff4655;border-radius:12px;padding:14px 16px;margin-bottom:20px;color:#e4e6e9}
+.welcome[hidden]{display:none}.welcome ol{margin:8px 0 6px;padding-left:20px}.welcome li{margin:3px 0}
+.help h3{font:600 18px Inter,sans-serif;margin:22px 0 6px}
+.help details{border-bottom:1px solid var(--line);padding:12px 0}.help summary{cursor:pointer;font-weight:600;min-height:28px}
+.help textarea{width:100%;min-height:90px;font:13px ui-monospace,Menlo,Consolas,monospace;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.rng{font-size:16px;color:var(--mute);margin-top:6px}.rng b{color:var(--ink);font-weight:600}
+.warnbox{border:1px solid #e0b34a;background:light-dark(#fff8e6,#2a2414);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45}
+.combo .big{font-size:44px}
+body:not(.det) .detonly{display:none}
+.next{font-weight:500;border-left:3px solid var(--accent,#ff4655);padding-left:12px;margin:12px 0}
+.fbline{margin-top:10px}
+.fbline a{color:inherit}
+.subconf{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}.subconf span{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--mute)}.subconf b{color:var(--ink);font-weight:600}
+footer{padding:28px max(5vw,16px);border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+.tabs a{color:#cfd2d6;text-decoration:none;font:600 16px Inter,sans-serif;padding:10px 16px;border-radius:999px;border:1px solid #3a3d44;min-height:44px;display:inline-flex;align-items:center}
+.tabs a[aria-selected=true]{background:#ff4655;border-color:#ff4655;color:#fff}
+body[data-mode=scorer] .only-finder,body[data-mode=finder] .only-scorer{display:none!important}
+.lbrow{display:grid;grid-template-columns:7em minmax(0,1fr) 4em;gap:10px;align-items:center;margin:6px 0}
+.lbrow .tr{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.lbrow .tr i{display:block;height:100%;background:var(--steel)}
+.lbrow.lead .tr i{background:var(--red)}
+.part{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;margin:10px 0 2px}
+.part .tr{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.part .tr i{display:block;height:100%;background:var(--red)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px;align-items:start}
+.big{font-size:clamp(48px,8vw,80px);line-height:1;font-weight:700;color:var(--red);white-space:nowrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.bar{display:flex;height:18px;border-radius:9px;overflow:hidden;background:var(--line)}.bar i{display:block;height:100%}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.fig{position:relative;min-height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.n,th.n{text-align:right;white-space:nowrap}
+td.n{font-family:"Chakra Petch",sans-serif;font-size:18px;font-weight:600}
+.pos{color:var(--red)}.neg{color:var(--steel)}
+@media(max-width:900px){.set{grid-template-columns:repeat(3,minmax(0,1fr))}.hero,.charts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.set{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font:13px Inter,sans-serif;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band top">
+ <div class="wrap">
+  <div class="brand">
+   <a class="logo" href="./" style="text-decoration:none" title="SensDial home"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#ff4655" stroke-width="2.2"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6" stroke="#f1f1ee" stroke-width="2.2"/></svg>SensDial</a>
+   <div class="tabs" role="tablist">
+    <a href="#finder" role="tab" id="tabF">Sens finder</a>
+    <a href="#scorer" role="tab" id="tabS">Sens scorer</a>
+    <a href="#help" id="tabH" class="ghost">How it works</a>
+   </div>
+  </div>
+  <div id="welcome" class="welcome" hidden>
+   <div><strong>Welcome to SensDial.</strong> Three steps to get going:
+    <ol><li>Pick your game and enter the sens and mouse DPI you play with now.</li><li>Use a computer with a mouse, press Fullscreen, and play on the pad you normally use.</li><li>Run the <b>Sens finder</b> (about 5 minutes) for a recommendation, then use the <b>Sens scorer</b> (90 seconds a run) to compare sens values head to head.</li></ol>
+    <span class="tiny">Everything you do is saved only in this browser. Nothing is uploaded.</span></div>
+   <button class="dk" id="welcomeX" style="flex:none;white-space:nowrap">Got it</button>
+  </div>
+  <div id="touchWarn" class="welcome" hidden><div><strong>This needs a mouse.</strong> SensDial measures real mouse movement, so open it on a computer with the mouse you game with.</div></div>
+  <div class="only-finder">
+  <h1>Find your sens</h1>
+  <p class="mute">Targets appear on a wall in front of you, always inside your view. Flick from one to the next. You'll play 5 sets, each at a hidden sens. Every set has three short parts: flicks, micro-adjusts to small close targets, and 8 seconds of tracking a strafing target. Target sizes, flick distances and field of view match your game, and the test combines all three parts into one estimate, weighted for your game. Takes about 4 to 5 minutes.</p>
+  <div class="set">
+   <div><label for="game">Game</label><select id="game"></select></div>
+   <div><label for="sens">Current sens</label><input id="sens" type="number" step="0.001" min="0.001" inputmode="decimal"></div>
+   <div><label for="dpi">Mouse DPI</label><input id="dpi" type="number" step="50" min="100" inputmode="numeric"></div>
+   <div><label for="mouse">Mouse</label><input id="mouse" type="text" maxlength="40"></div>
+   <div><label for="fov">Field of view</label><input id="fov" type="number" step="1" inputmode="decimal"></div>
+   <div><label for="mode">Range</label><select id="mode"><option value="wide">Wide (0.6× to 1.67×)</option><option value="refine">Refine (0.8× to 1.25×)</option></select></div>
+   <div><button class="primary" id="start" style="width:100%">Start test</button></div>
+  </div>
+  <p class="tiny" id="fovNote" style="margin-top:8px"></p>
+  </div>
+  <div class="only-scorer">
+  <h1>Score a sens</h1>
+  <p class="mute">Pick a sens you want to try and play one scored run at it: 20 flicks, 15 micro-adjusts and 15 seconds of tracking, about 90 seconds. It's the same course every time, so you can compare scores between sens values fairly. Every run is saved to your leaderboard below.</p>
+  <div class="set">
+   <div><label for="scGame">Game</label><select id="scGame"></select></div>
+   <div><label for="scSens">Sens to score</label><input id="scSens" type="number" step="0.001" min="0.001" inputmode="decimal"></div>
+   <div><label for="scDpi">Mouse DPI</label><input id="scDpi" type="number" step="50" min="100" inputmode="numeric"></div>
+   <div><label for="scMouse">Mouse</label><input id="scMouse" type="text" maxlength="40"></div>
+   <div><label for="scFov">Field of view</label><input id="scFov" type="number" step="1" inputmode="decimal"></div>
+   <div><span class="tiny" style="display:block;margin-bottom:4px">cm/360</span><div class="num" id="scCm" style="font-size:26px;font-weight:600;line-height:46px"></div></div>
+   <div><button class="primary" id="scStart" style="width:100%">Start scored run</button></div>
+  </div>
+  <p class="tiny" id="scFovNote" style="margin-top:8px"></p>
+  </div>
+  <div class="xh">
+   <div style="position:sticky;top:12px"><canvas id="xhPrev" aria-label="Crosshair preview"></canvas><div class="tiny" style="margin-top:4px;text-align:center">Preview, 3× zoom</div></div>
+   <div>
+    <div class="xhset">
+     <div><label for="xhStyle">Crosshair</label><select id="xhStyle"></select></div>
+     <div><label for="xhColor">Color</label><select id="xhColor"></select></div>
+     <div id="xhCustWrap"><label for="xhCust">Custom color</label><input type="color" id="xhCust"></div>
+    </div>
+    <details id="xhEdit">
+     <summary>Customize crosshair</summary>
+     <div class="xg" id="xg"></div>
+     <div class="row" style="margin-top:10px"><button class="dk" id="xhReset">Reset to Small cross</button><span class="tiny">Sizes are pixels at 1080p, the same units as Valorant. In the range, the crosshair is drawn at your monitor's real size whatever the window size.</span></div>
+    </details>
+    <details>
+     <summary>Import or export a crosshair</summary>
+     <div class="xhset" style="margin-top:8px">
+      <div><label for="xhGame">Game</label><select id="xhGame"><option value="val">Valorant profile code</option><option value="cs2">CS2 console commands</option></select></div>
+      <div style="grid-column:span 2" class="row"><button class="dk" id="xhImport">Import from box</button><button class="dk" id="xhExport">Export to box</button><button class="dk" id="xhCopy">Copy</button></div>
+     </div>
+     <label for="xhText" style="margin-top:10px">Paste a code to import, or press Export to get one</label>
+     <textarea id="xhText" spellcheck="false" placeholder="0;P;c;5;h;0;0l;4;0o;2;0a;1;0f;0;1b;0"></textarea>
+     <p class="tiny" id="xhMsg" aria-live="polite" style="margin-top:6px"></p>
+     <p class="tiny">Valorant: Settings → Crosshair → Import Profile Code. CS2: paste the commands into the developer console. The other games either don't have crosshair codes or don't publish how theirs work. Marvel Rivals does, but NetEase hasn't published how its codes work, so they can't be read or written here yet; the Circle settings let you rebuild a Rivals reticle by hand.</p>
+    </details>
+   </div>
+  </div>
+  <p class="tiny" style="margin-top:8px">Press Esc any time to pause. The range goes fullscreen when you start and exits when you finish. Use the same pad, skates and grip you play with. Mouse movement is read as raw input when your browser supports it; otherwise turn off Windows "Enhance pointer precision".</p>
+ </div>
+</section>
+
+<div class="stagewrap">
+ <div id="stage"><canvas id="cv"></canvas><div class="hud" id="hud"></div></div>
+ <div class="prog"><i id="prog"></i></div>
+ <p class="warnbox" id="rawWarn" hidden style="max-width:1240px;margin:10px auto 0;box-sizing:border-box"></p>
+ <div class="row" style="max-width:1240px;margin:10px auto 0;justify-content:space-between">
+  <span class="tiny" style="color:#a3a7ad" id="status">Set up above, then press Start test.</span>
+  <span class="row"><button id="quit" style="background:#24262b;color:#f1f1ee;border-color:#3a3d44" hidden>Quit run</button>
+  <button id="fs" style="background:#24262b;color:#f1f1ee;border-color:#3a3d44">Fullscreen</button></span>
+ </div>
+</div>
+
+<section class="band only-finder" id="results">
+ <div class="wrap">
+  <div id="viewing"></div>
+  <div class="hero">
+   <div>
+    <span class="tiny">Estimated sens</span>
+    <div class="big num" id="recVal"></div>
+    <div class="rng" id="recRange"></div>
+    <p class="mute" id="recMeta" style="margin-top:8px"></p>
+    <p class="next" id="recNext"></p>
+    <div class="subconf detonly" id="subconf"></div>
+    <p id="recNote" class="detonly"></p>
+    <p class="warnbox" id="rawNote" hidden></p>
+    <div class="row"><button class="primary" id="refine">Refine around this</button><button id="save">Save result</button><button id="toScore">Score this sens</button><button id="shareRes">Share image</button><button id="copyRes">Copy result</button></div>
+    <p class="tiny" id="saveMsg" aria-live="polite"></p>
+    <p class="tiny fbline">Something look off? <a href="#" data-fb="results" target="_blank" rel="noopener">Send feedback</a><a href="#" data-kofi hidden target="_blank" rel="noopener"> · Enjoying SensDial? Support it on Ko-fi</a></p>
+   </div>
+   <div class="card">
+    <strong>Same feel in your games</strong>
+    <table class="stack"><thead><tr><th>Game</th><th class="n">Sens</th><th class="n">cm/360</th></tr></thead><tbody id="conv"></tbody></table>
+   </div>
+  </div>
+
+  <div class="row" style="margin-top:24px;align-items:center"><button id="detTog" aria-controls="details" aria-expanded="false">Show full breakdown</button><span class="tiny">Scenarios, overflicks, charts for every sens tested, and directions.</span></div>
+  <div id="details" hidden>
+  <div class="card" id="scn" style="margin-top:20px"><strong>By scenario</strong>
+   <table class="stack"><thead><tr><th>Scenario</th><th class="n">Points to</th><th class="n">Weight</th><th>At the closest tested sens</th></tr></thead><tbody id="scnBody"></tbody></table>
+   <p class="tiny" id="scnNote" style="margin:8px 0 0"></p></div>
+  <div class="card" style="margin-top:20px"><strong>Overflicks vs underflicks</strong><div id="split" style="margin-top:10px"></div></div>
+  <h2 style="margin-top:32px">What each sens did</h2>
+  <p class="mute">Revealed after the test. The first two charts are from the flick sets: where your first flick landed (above 0 = past the target), and time to hit (from starting to move until the hit, plus a penalty for missed clicks). Tracking error is the average distance between your crosshair and the moving target. Over / On / Under is the share of flicks in each set that overshot, stopped inside the target, or fell short.</p>
+  <div class="charts">
+   <div class="card"><strong>Landing error</strong><div class="fig"><svg id="chOs"></svg></div></div>
+   <div class="card"><strong>Time to hit</strong><div class="fig"><svg id="chT"></svg></div></div>
+   <div class="card" id="trCard"><strong>Tracking error (lower is better)</strong><div class="fig"><svg id="chTr"></svg></div></div>
+  </div>
+  <table class="stack" style="margin-top:16px"><thead><tr><th>Sens</th><th class="n">cm/360</th><th class="n">Landing</th><th class="n">Over / On / Under</th><th class="n">Time to hit</th><th class="n">First-click hits</th><th class="n">Micro time</th><th class="n">Tracking on target</th></tr></thead><tbody id="blocks"></tbody></table>
+
+  <h2 style="margin-top:32px">By direction</h2>
+  <p class="mute">How each direction compares with your average, with the effect of sens removed. Drift is how far you curved sideways off the straight line to the target, which is where sensor position and grip show up.</p>
+  <table class="stack"><thead><tr><th>Direction</th><th class="n">Flicks</th><th class="n">Landing vs your average</th><th class="n">Over / Under</th><th class="n">Sideways drift</th></tr></thead><tbody id="dirs"></tbody></table>
+  <p id="hv" style="margin-top:12px"></p>
+  </div>
+ </div>
+</section>
+
+<section class="band only-finder" style="padding-top:0">
+ <div class="wrap">
+  <h2>Saved runs</h2>
+  <p class="mute">Press View on any run to see its full results and refine around it. Run the test on each mouse and compare. Lower drift and faster time to hit on the same pad usually means that shape and sensor position suit your grip.</p>
+  <table class="stack"><thead><tr><th>Pick</th><th>Date</th><th>Mouse</th><th class="n">Estimate</th><th>Confidence</th><th class="n">cm/360</th><th class="n">Time to hit</th><th class="n">First-click hits</th><th class="n">Over / Under</th><th class="n">Drift</th><th></th></tr></thead><tbody id="hist"></tbody></table>
+  <div class="row" style="margin-top:10px"><button class="primary" id="combine" disabled>Combine selected runs</button><button id="clearH">Clear saved runs</button></div>
+  <p class="tiny" id="comboHint">Tick two or more runs to combine them into one estimate with a tighter range. Runs on different days give the best result.</p>
+  <div class="card combo" id="combo" hidden style="margin-top:14px"></div>
+ </div>
+</section>
+
+<section class="band only-scorer" id="scRes" style="display:none">
+ <div class="wrap">
+  <div class="hero">
+   <div>
+    <span class="tiny">Score</span>
+    <div class="big num" id="scScore"></div>
+    <p class="mute" id="scMeta" style="margin-top:8px"></p>
+    <p id="scNote"></p>
+    <div class="row"><button class="primary" id="scAgain">Play again at this sens</button><button id="shareScore">Share image</button><button id="copyScore">Copy score</button></div>
+    <p class="tiny" id="copyScMsg" aria-live="polite"></p>
+   </div>
+   <div class="card"><strong>Score breakdown</strong><div id="scParts" style="margin-top:8px"></div></div>
+  </div>
+ </div>
+</section>
+<section class="band only-scorer" style="padding-top:0">
+ <div class="wrap">
+  <h2>Leaderboard</h2>
+  <p class="mute" id="lbIntro">Each sens you've scored, ranked by average score. For a fair comparison, warm up first, play at least 3 runs per sens, and alternate between the sens values (A, B, A, B) so that warm-up and tiredness don't favour one of them.</p>
+  <div class="row" style="margin:6px 0 4px"><label for="lbGame" style="margin:0;color:var(--mute)">Show</label><select id="lbGame" style="width:auto;background:var(--panel);color:var(--ink);border-color:var(--line)"></select></div>
+  <div id="lbBars" style="margin-top:10px"></div>
+  <table class="stack"><thead><tr><th>Sens</th><th class="n">DPI</th><th class="n">cm/360</th><th class="n">Runs</th><th class="n">Average</th><th class="n">Best</th><th class="n">Spread</th><th class="n">Flicks / Micro / Tracking</th><th></th></tr></thead><tbody id="lb"></tbody></table>
+  <h2 style="margin-top:32px">Recent scored runs</h2>
+  <table class="stack"><thead><tr><th>Date</th><th>Sens</th><th>Mouse</th><th class="n">Score</th><th class="n">Flicks</th><th class="n">Micro</th><th class="n">Tracking</th><th></th></tr></thead><tbody id="scHist"></tbody></table>
+ </div>
+</section>
+
+<section class="band help" id="help">
+ <div class="wrap">
+  <h2>How it works</h2>
+  <p class="mute">SensDial turns your mouse movement into numbers. It knows how far each game turns per bit of mouse movement, so it can play any game's sens exactly and convert between games by keeping your cm/360 (how far you move the mouse for a full turn) the same.</p>
+  <details open><summary>Sens finder: get a recommendation</summary><p>Five sets, each at a different sens hidden from you. Each set has flicks, small close micro-adjusts and a short tracking run. Afterwards it shows which sens you were fastest and most accurate on for each skill, and combines them, weighted for your game (Valorant and CS2 lean on flicks; Fortnite, CoD and Marvel Rivals lean on tracking; Rust balances all three). Use <b>Refine around this</b> to test smaller steps around the answer.</p></details>
+  <details><summary>Sens scorer: compare sens values head to head</summary><p>Play one 90-second run at a sens you choose and get a score out of 1000. The course is the same every time, so different sens values can be compared fairly. Play at least 3 runs of each and alternate between them (A, B, A, B) so warm-up and tiredness don't favour one.</p></details>
+  <details><summary>What do the confidence ratings mean?</summary><p><b>Flick consistency</b> checks whether the three things measured on your flicks (where they land, overflick vs underflick balance, and speed) point to the same sens. <b>Skills agree</b> checks whether flicks, micro-adjusts and tracking point to the same sens. If flicks are consistent but the skills disagree, your number is a fair compromise between skills rather than a noisy result. Overall confidence combines both.</p></details>
+  <details><summary>Tips for an accurate result</summary><ul><li>Warm up for 5 minutes first, in a game or aim trainer.</li><li>Use Fullscreen, your normal pad, skates and grip.</li><li>Turn off Windows "Enhance pointer precision" if your browser can't read raw input.</li><li>A single run is a starting point. Two runs on different days that agree are far more reliable.</li><li>Play on the result for a few days before changing it again.</li></ul></details>
+  <details><summary>Limits</summary><ul><li>Targets sit on a wall in front of you, so very large turns (90° and up) aren't tested.</li><li>The range is drawn at the field of view you set for your game. FOV changes how far targets look, not the sens math.</li><li>Sens is converted for hipfire. Rainbow Six Siege assumes the default MouseSensitivityMultiplierUnit of 0.02, and its sliders only take whole numbers, so round to the nearest one.</li><li>Deadlock's FOV is approximate, because Valve hasn't documented how its Camera FOV number is measured.</li><li>Marvel Rivals uses a widely used conversion of 0.0175° per count; double-check it in game.</li><li>Rust uses 0.1125° per count, exact at Rust's default FOV of 75. Sources disagree on whether a higher FOV speeds up Rust's normal turning, so if you play at 90 FOV, check the result in game.</li><li>Marvel Rivals crosshair codes can't be imported or exported yet.</li></ul></details>
+  <h3>Your data</h3>
+  <p class="mute">Your settings, crosshair, saved runs and scores are stored only in this browser. To move them to another computer or browser, copy a backup here and paste it in on the other one.</p>
+  <div class="row"><button id="bkOut">Create backup</button><button id="bkCopy">Copy</button><button id="bkIn">Restore from box</button></div>
+  <label for="bkText" class="tiny" style="color:var(--mute);margin-top:10px">Backup text</label>
+  <textarea id="bkText" spellcheck="false" placeholder="Press Create backup, or paste a backup here and press Restore."></textarea>
+  <p class="tiny" id="bkMsg" aria-live="polite"></p>
+ </div>
+</section>
+<footer><div class="wrap">SensDial v1.9 · <a href="https://officialgbnbhg.github.io/SensDial/patch-notes.html" target="_blank" rel="noopener">Patch notes</a> · <a href="#" data-fb="footer" target="_blank" rel="noopener">Send feedback</a><a href="#" data-kofi hidden target="_blank" rel="noopener"> · Support on Ko-fi</a> · conversions keep your cm/360 the same across games · data stays in your browser</div></footer>
+
+<script>
+{
+const GAMES={val:{n:'Valorant',yaw:0.07,dp:3},cs2:{n:'CS2',yaw:0.022,dp:3},cod:{n:'Call of Duty (BO6 / MW3 / Warzone)',yaw:0.0066,dp:2},fn:{n:'Fortnite',yaw:0.005555,dp:1,u:'%'},apex:{n:'Apex Legends',yaw:0.022,dp:2},ow2:{n:'Overwatch 2',yaw:0.0066,dp:2},mr:{n:'Marvel Rivals',yaw:0.0175,dp:2},r6:{n:'Rainbow Six Siege',yaw:0.00572957795,dp:1},finals:{n:'The Finals',yaw:0.001,dp:1},dl:{n:'Deadlock',yaw:0.044,dp:3},rust:{n:'Rust',yaw:0.1125,dp:3}};
+const MULTS={wide:[0.6,0.775,1,1.29,1.67],refine:[0.8,0.894,1,1.118,1.25]};
+const SEGS_F=[{id:'flick',n:'Flicks',warm:2,sc:9},{id:'micro',n:'Micro-adjust',warm:2,sc:8},{id:'track',n:'Tracking',dur:8000,skip:1500}],SEGS_S=[{id:'flick',n:'Flicks',warm:3,sc:20},{id:'micro',n:'Micro-adjust',warm:2,sc:15},{id:'track',n:'Tracking',dur:17000,skip:2000}],COURSE=20261130;
+const SW={val:[.5,.3,.2],cs2:[.5,.3,.2],cod:[.4,.2,.4],fn:[.35,.15,.5],apex:[.35,.15,.5],ow2:[.35,.2,.45],mr:[.35,.2,.45],r6:[.5,.35,.15],finals:[.35,.2,.45],dl:[.4,.2,.4],rust:[.4,.3,.3]};
+const WARM=2,SCORED=9,TIMEOUT=4000,ZY=42,ZP=24,OS_TARGET=-3;
+// Field of view per game. h = horizontal degrees at 16:9, v = vertical degrees. fixed = the game has no FOV setting.
+const FOVS={val:{h:103,fixed:1,note:'Valorant has a fixed field of view (103° horizontal).'},
+ cs2:{h:106.26,fixed:1,note:'CS2 has a fixed field of view (about 106° horizontal on a 16:9 screen).'},
+ cod:{h:80,min:60,max:120,note:'Use the Field of View number from Settings → Graphics → View. The game default is 80; most PC players use 100 to 120.'},
+ fn:{h:80,min:60,max:120,note:'Fortnite\'s standard field of view is 80. Change it only if your game lets you set a different one.'},
+ mr:{h:90,min:60,max:120,note:'Marvel Rivals is third person; about 90 matches most setups. If you changed FOV in game, enter that number.'},
+ rust:{v:90,min:70,max:90,note:'Use the Field of View slider number (Options → User Interface). Rust\'s FOV is vertical; 90 is the most common.'},
+ apex:{h43:70,min:70,max:110,note:'Use the Field of View number from Settings → Video. The game default is 70; most players use 90 to 110. Apex measures FOV on a 4:3 base, and SensDial converts it for you.'},
+ ow2:{h:103,min:80,max:103,note:'Use the Field of View number from Options → Video. 103 is the maximum and what almost everyone plays on.'},
+ r6:{v:60,min:60,max:90,note:'Use the Field of View number from Display settings (60 to 90). Siege\'s FOV is vertical, and SensDial converts it for you.'},
+ finals:{v:71,min:45,max:100,note:'Use the Field of View number from Video settings. The default is 71; most players use 80 to 100. The Finals\' FOV is vertical, and SensDial converts it for you.'},
+ dl:{h43:90,min:60,max:90,note:'Use the Camera FOV number from Deadlock\'s settings (it tops out at 90). Deadlock is third person and Valve hasn\'t documented exactly how this number is measured, so the view here is approximate.'}};
+const fovBase=f=>f.v||f.h43||f.h;
+const fovVal=g=>{const f=FOVS[g]||FOVS.val;if(f.fixed)return f.h;const s=(cfgFov()[g]);return s>0?s:fovBase(f)};
+const fovH=g=>{const f=FOVS[g]||FOVS.val,v=fovVal(g),k=f.v?16/9:f.h43?4/3:0;return k?2*Math.atan(Math.tan(v*Math.PI/360)*k)*180/Math.PI:v};
+const fovDefault=g=>{const f=FOVS[g]||FOVS.val;return f.fixed||Math.abs(fovVal(g)-fovBase(f))<0.01};
+function cfgFov(){try{return JSON.parse(localStorage.getItem('fovs')||'{}')||{}}catch(e){return{}}}
+function setFov(g,v){const f=FOVS[g];if(!f||f.fixed)return;const o=cfgFov();if(v>0)o[g]=Math.max(f.min,Math.min(f.max,v));else delete o[g];try{localStorage.setItem('fovs',JSON.stringify(o))}catch(e){}}
+// Target profiles: flick distances (degrees), target radius, micro distances and radius, tracking radius.
+const PROF={tac:{n:'tactical',D:[4,7,10,14,19,25],R:1.0,MD:[1,1.7,2.4,3.2],RM:0.55,RT:1.0},
+ std:{n:'standard',D:[6,10,15,21,28,36],R:1.4,MD:[1.5,2.5,3.5,5],RM:0.75,RT:1.2},
+ big:{n:'wide',D:[7,12,18,24,30,35],R:1.6,MD:[1.5,2.5,3.5,5],RM:0.85,RT:1.4}};
+const GPROF={val:'tac',cs2:'tac',r6:'tac',cod:'std',rust:'std',finals:'std',fn:'big',apex:'big',ow2:'big',mr:'big',dl:'big'};
+let P=PROF.std,HFOV=103,VY=44,VP=28;
+function useGame(g){P=PROF[GPROF[g]]||PROF.std;HFOV=fovH(g);const vf=2*Math.atan(Math.tan(HFOV*Math.PI/360)*9/16)*180/Math.PI;VY=Math.min(44,HFOV/2-4);VP=Math.min(28,vf/2-3)}
+const DIRN=['Right','Up-right','Up','Up-left','Left','Down-left','Down','Down-right'];
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const rad=d=>d*Math.PI/180,med=a=>{if(!a.length)return NaN;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2},mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;
+const cm360=(yaw,s,dpi)=>360/(yaw*s*dpi)*2.54;
+const fmt=(v,dp)=>v.toFixed(dp);
+
+let cfg=store.get('flickCfg',{game:'val',sens:0.35,dpi:800,mouse:'',mode:'wide'});
+$('game').innerHTML=Object.entries(GAMES).map(([k,g])=>`<option value="${k}">${g.n}</option>`).join('');
+for(const k of ['game','sens','dpi','mouse','mode'])$(k).value=cfg[k];
+function readCfg(){const s=parseFloat($('sens').value),d=parseFloat($('dpi').value);
+ cfg.game=$('game').value;if(s>0)cfg.sens=s;if(d>=100)cfg.dpi=d;cfg.mouse=$('mouse').value.trim();cfg.mode=$('mode').value;store.set('flickCfg',cfg)}
+for(const k of ['game','sens','dpi','mouse','mode'])$(k).onchange=readCfg;
+function fovUI(gid,inp,note){const f=FOVS[gid]||FOVS.val;inp.disabled=!!f.fixed;inp.min=f.min||'';inp.max=f.max||'';inp.value=+fovVal(gid).toFixed(f.fixed?0:1);
+ $(note).textContent=f.note+(f.v||f.h43?` That's ${Math.round(fovH(gid))}° horizontal on a 16:9 screen.`:'')+' The range is drawn at this field of view, so targets look as far away as they do in game.'}
+$('fov').onchange=()=>{setFov(cfg.game,parseFloat($('fov').value));fovUI(cfg.game,$('fov'),'fovNote');if($('scGame').value===cfg.game)fovUI(sc.game,$('scFov'),'scFovNote')};
+$('game').addEventListener('change',()=>fovUI(cfg.game,$('fov'),'fovNote'));
+fovUI(cfg.game,$('fov'),'fovNote');
+const VCOL=[['White','#ffffff'],['Green','#00ff00'],['Yellowish green','#7fff00'],['Greenish yellow','#dfff00'],['Yellow','#ffff00'],['Cyan','#00ffff'],['Pink','#ff00ff'],['Red','#ff0000']];
+const BASE={col:5,hex:'#00ffff',in:1,len:4,vlen:null,th:2,gap:2,ia:1,ol:0,olT:1,olA:0.5,dot:0,dotS:2,dotA:1,out:0,oLen:2,oTh:2,oGap:10,oA:0.35,circ:0,cR:10,cT:1,cA:1};
+const XPRE={
+ small:{n:'Small cross',v:{}},
+ tight:{n:'Tight cross (no gap)',v:{gap:0}},
+ thin:{n:'Thin cross',v:{len:5,th:1,gap:2}},
+ classic:{n:'Classic cross',v:{len:6,th:2,gap:3,ia:0.8,ol:1,olT:1,olA:0.5}},
+ outl:{n:'Outlined cross',v:{ol:1,olT:1,olA:1}},
+ crossdot:{n:'Cross with dot',v:{gap:3,dot:1,dotS:2}},
+ dot:{n:'Dot',v:{in:0,dot:1,dotS:4,ol:1,olT:1,olA:1}},
+ outer:{n:'Cross with outer lines',v:{len:3,gap:2,out:1,oLen:2,oTh:2,oGap:8,oA:0.6}},
+ circdot:{n:'Circle with dot (Marvel Rivals style)',v:{in:0,circ:1,cR:10,cT:1,cA:1,dot:1,dotS:2}},
+ circcross:{n:'Circle with cross',v:{len:3,gap:3,circ:1,cR:12,cT:1,cA:0.8}},
+ custom:{n:'Custom',v:null}};
+if(!cfg.xh)cfg.xh={...BASE};if(!cfg.xhStyle)cfg.xhStyle='small';
+$('xhStyle').innerHTML=Object.entries(XPRE).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+$('xhColor').innerHTML=VCOL.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('')+'<option value="8">Custom</option>';
+function xhSync(){if(window.xgSync)xgSync();$('xhStyle').value=cfg.xhStyle;$('xhColor').value=String(cfg.xh.col);$('xhCust').value=cfg.xh.hex;$('xhCustWrap').style.visibility=cfg.xh.col===8?'visible':'hidden';drawPrev();store.set('flickCfg',cfg)}
+const xcol=x=>x.col===8?x.hex:VCOL[x.col][1];
+$('xhStyle').onchange=()=>{const k=$('xhStyle').value;cfg.xhStyle=k;if(XPRE[k].v){const {col,hex}=cfg.xh;cfg.xh={...BASE,...XPRE[k].v,col,hex}}xhSync()};
+$('xhColor').onchange=()=>{cfg.xh.col=+$('xhColor').value;if(cfg.xh.col<8)cfg.xh.hex=VCOL[cfg.xh.col][1];xhSync()};
+$('xhCust').oninput=()=>{cfg.xh.col=8;cfg.xh.hex=$('xhCust').value;xhSync()};
+
+function drawXh(c,cx,cy,k,x){
+ const q=v=>Math.round(v*k),q1=v=>Math.max(1,q(v)),O=x.ol?q1(x.olT):0;
+ const L={o:new Path2D(),i:new Path2D(),u:new Path2D(),d:new Path2D()};
+ const FR=[],R=(p,x0,y0,w,h)=>{if(w<=0||h<=0)return;p.rect(x0,y0,w,h);FR.push([x0,y0,w,h]);if(O)L.o.rect(x0-O,y0-O,w+2*O,h+2*O)};
+ const arms=(p,g,l,vl,t,fillCenter)=>{const T=q1(t),HL=q(l),VL=q(vl??l),ax=cx-Math.floor((T-1)/2),ay=cy-Math.floor((T-1)/2),E=Math.max(0,Math.round(g*k-T/2));
+  if(fillCenter&&g*k<0.5&&(HL>0||VL>0))R(p,ax,ay,T,T);
+  R(p,ax,ay-E-VL,T,VL);R(p,ax,ay+T+E,T,VL);R(p,ax-E-HL,ay,HL,T);R(p,ax+T+E,ay,HL,T)};
+ if(x.in)arms(L.i,x.gap,x.len,x.vlen,x.th,true);
+ if(x.out)arms(L.u,x.oGap,x.oLen,null,x.oTh,false);
+ if(x.dot){const S=q1(x.dotS),d0=Math.floor((S-1)/2);R(L.d,cx-d0,cy-d0,S,S)}
+ let ring=null,ringO=null,ringClip=null;
+ if(x.circ){const r=Math.max(1,x.cR*k),t=q1(x.cT),off=(q1(x.in?x.th:x.dot?x.dotS:1)%2===0)?1:0.5,ccx=cx+off,ccy=cy+off,ro=r+t/2,ri=Math.max(0,r-t/2);
+  ring=new Path2D();ring.arc(ccx,ccy,ro,0,7);if(ri>0){ring.moveTo(ccx+ri,ccy);ring.arc(ccx,ccy,ri,0,7)}
+  if(O){ringO=new Path2D();ringO.arc(ccx,ccy,ro+O,0,7);const rio=Math.max(0,ri-O);if(rio>0){ringO.moveTo(ccx+rio,ccy);ringO.arc(ccx,ccy,rio,0,7)}
+   ringClip=new Path2D();ringClip.rect(-1e4,-1e4,3e4,3e4);ringClip.moveTo(ccx+ro,ccy);ringClip.arc(ccx,ccy,ro,0,7);if(ri>0){ringClip.moveTo(ccx+ri,ccy);ringClip.arc(ccx,ccy,ri,0,7)}}}
+ c.save();c.setTransform(1,0,0,1,0,0);
+ if(ringO){c.save();c.clip(ringClip,'evenodd');c.globalAlpha=x.olA;c.fillStyle='#000';c.fill(ringO,'evenodd');c.restore()}
+ if(O){c.save();const cp=new Path2D();cp.rect(-1e4,-1e4,3e4,3e4);for(const r of FR)cp.rect(r[0],r[1],r[2],r[3]);c.clip(cp,'evenodd');c.globalAlpha=x.olA;c.fillStyle='#000';c.fill(L.o);c.restore()}
+ c.fillStyle=xcol(x);
+ if(x.in){c.globalAlpha=x.ia;c.fill(L.i)}
+ if(x.out){c.globalAlpha=x.oA;c.fill(L.u)}
+ if(ring){c.globalAlpha=x.cA;c.fill(ring,'evenodd')}
+ if(x.dot){c.globalAlpha=x.dotA;c.fill(L.d)}
+ c.restore()}
+const xhScale=()=>{const d=window.devicePixelRatio||1,sh=(window.screen&&screen.height)||1080;return Math.max(1,sh*d/1080)};
+function drawPrev(){const cv2=$('xhPrev'),d=window.devicePixelRatio||1,w=132;cv2.width=w*d;cv2.height=w*d;const c=cv2.getContext('2d');c.setTransform(d,0,0,d,0,0);c.fillStyle='#3a3e45';c.fillRect(0,0,w,w);drawXh(c,Math.floor(w*d/2),Math.floor(w*d/2),3*d,cfg.xh)}
+
+const num=(v,d)=>{const n=parseFloat(v);return isFinite(n)?n:d};
+function parseVal(code){
+ const t=code.trim().split(';').map(s=>s.trim());if(t.length<3)throw new Error('That doesn\'t look like a Valorant code.');
+ let sec='',P={},i=0;if(t[0]==='0')i=1;
+ for(;i<t.length;i++){const k=t[i];if(k==='P'||k==='A'||k==='S'){sec=k;continue}if(k==='')continue;const v=t[i+1];i++;if(sec==='P')P[k]=v}
+ if(!Object.keys(P).length&&!t.includes('P'))throw new Error('No primary crosshair (P section) found in that code.');
+ const x={...BASE,col:0,hex:'#ffffff',in:1,len:6,th:2,gap:3,ia:0.8,ol:1,olT:1,olA:0.5,dot:0,dotS:2,dotA:1,out:1,oLen:2,oTh:2,oGap:10,oA:0.35};
+ if(P.c!=null)x.col=Math.max(0,Math.min(8,Math.round(num(P.c,0))));
+ if(x.col===8&&P.u&&/^[0-9a-f]{6}/i.test(P.u))x.hex='#'+P.u.slice(0,6).toLowerCase();else if(x.col<8)x.hex=VCOL[x.col][1];else x.col=0;
+ const b=(k,d)=>P[k]!=null?(num(P[k],d)?1:0):d;
+ x.ol=b('h',1);x.olT=num(P.t,1);x.olA=num(P.o,0.5);
+ x.dot=b('d',0);x.dotS=num(P.z,2);x.dotA=num(P.a,1);
+ x.in=b('0b',1);x.th=num(P['0t'],2);x.len=num(P['0l'],6);x.gap=num(P['0o'],3);x.ia=num(P['0a'],0.8);x.vlen=b('0g',0)?num(P['0v'],x.len):null;
+ x.out=b('1b',1);x.oTh=num(P['1t'],2);x.oLen=num(P['1l'],2);x.oGap=num(P['1o'],10);x.oA=num(P['1a'],0.35);
+ return x}
+const r3=v=>String(Math.round(v*1000)/1000);
+function toVal(x){
+ const a=['0','P','c',String(x.col)];if(x.col===8)a.push('u',x.hex.slice(1).toUpperCase()+'FF');
+ a.push('h',x.ol?'1':'0');if(x.ol)a.push('t',r3(x.olT),'o',r3(x.olA));
+ a.push('d',x.dot?'1':'0');if(x.dot)a.push('z',r3(x.dotS),'a',r3(x.dotA));
+ a.push('f','0','s','0');
+ if(x.in){a.push('0t',r3(x.th),'0l',r3(x.len));if(x.vlen!=null)a.push('0v',r3(x.vlen),'0g','1');a.push('0o',r3(x.gap),'0a',r3(x.ia),'0m','0','0f','0')}else a.push('0b','0');
+ if(x.out)a.push('1t',r3(x.oTh),'1l',r3(x.oLen),'1o',r3(x.oGap),'1a',r3(x.oA),'1m','0','1f','0');else a.push('1b','0');
+ return a.join(';')}
+function parseCS(txt){
+ const m={};for(const s of txt.split(/[;\n\r]+/)){const q=s.trim().match(/^(cl_[a-z_]+)\s+"?([-0-9.]+)"?/i);if(q)m[q[1].toLowerCase()]=parseFloat(q[2])}
+ if(m.cl_crosshair_length==null&&m.cl_crosshairsize!=null)throw new Error('These are old CS2 commands (cl_crosshairsize). CS2 switched to pixel-based crosshairs in September 2026; export a fresh set from CS2 and paste that.');
+ if(m.cl_crosshair_length==null&&m.cl_crosshairdot==null)throw new Error('No CS2 crosshair commands found.');
+ const sh=m.cl_crosshair_screen_height||1080,k=1080/sh;
+ const x={...BASE,out:0,in:(m.cl_crosshair_length??4)>0?1:0,len:(m.cl_crosshair_length??4)*k,th:(m.cl_crosshair_thickness??2)*k,gap:(m.cl_crosshair_gap??2)*k,
+  ol:m.cl_crosshair_drawoutline?1:0,olT:m.cl_crosshair_outlinethickness??1,olA:1,dot:m.cl_crosshairdot?1:0,ia:(m.cl_crosshaircolor_a??255)/255};
+ x.dotS=x.th;x.dotA=x.ia;
+ const hx=v=>Math.max(0,Math.min(255,Math.round(v??255))).toString(16).padStart(2,'0');
+ x.hex=('#'+hx(m.cl_crosshaircolor_r)+hx(m.cl_crosshaircolor_g)+hx(m.cl_crosshaircolor_b)).toLowerCase();
+ const pi=VCOL.findIndex(c=>c[1]===x.hex);x.col=pi>=0?pi:8;return x}
+function toCS(x){const c=xcol(x),R=parseInt(c.slice(1,3),16),G=parseInt(c.slice(3,5),16),B=parseInt(c.slice(5,7),16);
+ const L=x.in?Math.round(x.len):0,T=Math.max(1,Math.round(x.in?x.th:x.dotS)),AL=x.in?x.ia:x.dotA;
+ return [`cl_crosshairstyle 4`,`cl_crosshair_screen_height 1080`,`cl_crosshair_length ${L}`,`cl_crosshair_thickness ${T}`,`cl_crosshair_gap ${Math.round(x.gap)}`,`cl_crosshair_t 0`,`cl_crosshairdot ${x.dot?1:0}`,`cl_crosshair_drawoutline ${x.ol?1:0}`,`cl_crosshair_outlinethickness ${Math.max(1,Math.round(x.olT))}`,`cl_crosshaircolor 5`,`cl_crosshaircolor_r ${R}`,`cl_crosshaircolor_g ${G}`,`cl_crosshaircolor_b ${B}`,`cl_crosshaircolor_a ${Math.round(AL*255)}`].join('; ')}
+
+const XGRP=[
+ {t:'in',n:'Inner lines',s:[['len','Length',0,20,1],['th','Thickness',1,10,1],['gap','Gap',0,20,1],['ia','Opacity',0,1,0.05],['vlen','Vertical length',0,20,1,'vsep']]},
+ {t:'out',n:'Outer lines',s:[['oLen','Length',0,20,1],['oTh','Thickness',1,10,1],['oGap','Gap',0,40,1],['oA','Opacity',0,1,0.05]]},
+ {t:'dot',n:'Center dot',s:[['dotS','Size',1,6,1],['dotA','Opacity',0,1,0.05]]},
+ {t:'circ',n:'Circle',s:[['cR','Radius',2,40,1],['cT','Thickness',1,6,1],['cA','Opacity',0,1,0.05]]},
+ {t:'ol',n:'Outlines',s:[['olT','Thickness',1,6,1],['olA','Opacity',0,1,0.05]]}];
+$('xg').innerHTML=XGRP.map(g=>`<fieldset id="fs_${g.t}"><legend><label><input type="checkbox" id="tg_${g.t}"> ${g.n}</label></legend>${g.s.map(([k,n,mn,mx,st,opt])=>
+ `${opt?`<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:#cfd2d6;cursor:pointer"><input type="checkbox" id="tg_${opt}"> Separate vertical length</label>`:''}<div class="sl" id="row_${k}"><label for="sl_${k}"><span>${n}</span><output id="out_${k}"></output></label><input type="range" id="sl_${k}" min="${mn}" max="${mx}" step="${st}"></div>`).join('')}</fieldset>`).join('');
+const xEdited=()=>{cfg.xhStyle='custom';xhSync()};
+for(const g of XGRP){$('tg_'+g.t).onchange=e=>{cfg.xh[g.t]=e.target.checked?1:0;xEdited()};
+ for(const [k] of g.s)$('sl_'+k).oninput=e=>{cfg.xh[k]=parseFloat(e.target.value);xEdited()}}
+$('tg_vsep').onchange=e=>{cfg.xh.vlen=e.target.checked?cfg.xh.len:null;xEdited()};
+window.xgSync=xgSync;function xgSync(){const x=cfg.xh;
+ for(const g of XGRP){$('tg_'+g.t).checked=!!x[g.t];$('fs_'+g.t).classList.toggle('off',!x[g.t]);
+  for(const [k,,,,st] of g.s){const v=k==='vlen'?(x.vlen??x.len):x[k];$('sl_'+k).value=v;$('out_'+k).textContent=st<1?(+v).toFixed(2):String(Math.round(v*10)/10);$('sl_'+k).disabled=!x[g.t]}}
+ $('tg_vsep').checked=x.vlen!=null;$('row_vlen').style.display=x.vlen!=null?'':'none'}
+$('xhReset').onclick=()=>{cfg.xhStyle='small';const {col,hex}=cfg.xh;cfg.xh={...BASE,col,hex};xhSync()};
+$('xhImport').onclick=()=>{const txt=$('xhText').value;try{const x=$('xhGame').value==='val'?parseVal(txt):parseCS(txt);cfg.xh=x;cfg.xhStyle='custom';xhSync();$('xhMsg').textContent='Imported. The test now uses this crosshair.'}catch(e){$('xhMsg').textContent=e.message}};
+$('xhExport').onclick=()=>{const v=$('xhGame').value==='val';$('xhText').value=v?toVal(cfg.xh):toCS(cfg.xh);
+ const notes=[];if(cfg.xh.circ)notes.push(`${v?'Valorant':'CS2'} has no circle crosshair, so the circle was left out`);if(!v){if(cfg.xh.out)notes.push('CS2 has no outer lines, so they were left out');if(cfg.xh.dot&&Math.abs(cfg.xh.dotS-cfg.xh.th)>0.5)notes.push('CS2 sizes the dot from line thickness');if(cfg.xh.vlen!=null)notes.push('CS2 uses one line length');}
+ $('xhMsg').textContent=(v?'Valorant code ready.':'CS2 commands ready.')+(notes.length?' Note: '+notes.join('; ')+'.':'')+' Press Copy, or select the text and copy it.'};
+$('xhCopy').onclick=()=>{const t=$('xhText').value;if(!t){$('xhMsg').textContent='Nothing to copy yet. Press Export first.';return}
+ try{navigator.clipboard.writeText(t).then(()=>{$('xhMsg').textContent='Copied.'},()=>{$('xhText').select();$('xhMsg').textContent='Copy was blocked. The text is selected; press Ctrl+C.'})}catch(e){$('xhText').select();$('xhMsg').textContent='Copy was blocked. The text is selected; press Ctrl+C.'}};
+xhSync();
+
+
+const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
+let W=0,H=0,DPR=1;
+function size(){DPR=window.devicePixelRatio||1;W=stage.clientWidth;H=stage.clientHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
+const sro=new ResizeObserver(size);sro.observe(stage);size();
+
+let segs=SEGS_F,rnd=Math.random,runMode='finder',runGame='val';
+const seeded=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+let phase='idle',blocks=[],bi=0,si=0,fi=0,cam={y:0,p:0},tg=null,locked=false,result=null,latest=null,pausedAt=0,origin={y:0,p:0},readyAt=0,doneAt=0;
+const running=()=>phase==='play'||phase==='ready'||phase==='paused';
+
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function curSens(){return blocks[bi]?blocks[bi].sens:cfg.sens}
+function dirBag(){return shuffle([0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7])}
+
+function fits(dy,dp){const y=origin.y+dy,p=origin.p+dp;return Math.abs(y)<=ZY&&Math.abs(p)<=ZP&&Math.abs(dy)<=VY&&Math.abs(dp)<=VP}
+function spawn(){
+ const b=blocks[bi],seg=segs[si].id;
+ if(seg==='track'){const now=performance.now();tg={track:1,y:0,p:(rnd()*2-1)*6,dir:rnd()<.5?-1:1,v:25,t0:now,last:now,next:now+400,s:[],e:[]};return}
+ if(!b.bag.length)b.bag=dirBag();
+ const DS=seg==='micro'?P.MD:P.D;
+ let dy=0,dp=0,ok=false;
+ for(let tries=0;tries<60&&!ok;tries++){
+  if(!b.bag.length)b.bag=dirBag();
+  const k=tries<8?b.bag[b.bag.length-1]:rnd()*8|0,th=k*45+(rnd()-0.5)*10,A=DS[rnd()*DS.length|0]*(0.9+rnd()*0.2);
+  dy=A*Math.cos(rad(th));dp=A*Math.sin(rad(th));
+  if(fits(dy,dp)){ok=true;if(tries<8)b.bag.pop()}
+ }
+ if(!ok){const y=(rnd()*2-1)*ZY*0.8,p=(rnd()*2-1)*ZP*0.8;dy=y-origin.y;dp=p-origin.p;if(Math.hypot(dy,dp)<5){dy=-origin.y;dp=-origin.p+(origin.p>0?-12:12)}}
+ const ty=origin.y+dy,tp=origin.p+dp;origin={y:ty,p:tp};
+ const rdy=ty-cam.y,rdp=tp-cam.p,ang=(Math.atan2(rdp,rdy)*180/Math.PI+360)%360;
+ tg={y:ty,p:tp,dy:rdy,dp:rdp,A:Math.max(0.5,Math.hypot(rdy,rdp)),r:seg==='micro'?P.RM:P.R,k:Math.round(ang/45)%8,t0:performance.now(),sy:cam.y,sp:cam.p,s:[[performance.now(),0,0]],miss:0};
+}
+
+function startTest(){
+ readCfg();try{stage.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}runMode='finder';segs=SEGS_F;rnd=Math.random;runGame=cfg.game;useGame(runGame);
+ blocks=shuffle(MULTS[cfg.mode]).map(m=>({m,sens:cfg.sens*m,fl:[],mi:[],tr:null,bag:[]}));
+ bi=0;si=0;fi=0;cam={y:0,p:0};origin={y:0,p:0};result=null;$('results').classList.remove('on');
+ try{document.activeElement&&document.activeElement.blur()}catch(e){}phase='ready';readyAt=performance.now();runRaw=true;goFS();lock();
+}
+function goFS(){try{if(!document.fullscreenElement&&stage.requestFullscreen){const p=stage.requestFullscreen({navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
+function exitFS(){try{if(document.fullscreenElement===stage){const p=document.exitFullscreen();if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
+const isChromium=!!(navigator.userAgentData&&navigator.userAgentData.brands&&navigator.userAgentData.brands.some(b=>/Chromium/i.test(b.brand)));
+let rawIn,runRaw=true;
+function noteRaw(v){rawIn=v;if(running()){if(v===false)runRaw=false;else if(v===null&&runRaw!==false)runRaw=null}rawUI()}
+function rawUI(){const w=$('rawWarn');if(!w)return;w.hidden=!(rawIn===false||rawIn===null);
+ w.textContent=rawIn===false?'Raw mouse input is off in this browser, so mouse acceleration can skew your results. Use Chrome or Edge, or turn off "Enhance pointer precision" in Windows mouse settings.':rawIn===null?'This browser can\'t confirm raw mouse input, so mouse acceleration may skew your results. Chrome or Edge give the most accurate results. Otherwise, turn off "Enhance pointer precision" in Windows mouse settings.':''}
+function plainLock(){try{const q=stage.requestPointerLock();if(q&&q.catch)q.catch(()=>{})}catch(e){}}
+function lock(){
+ let p;try{p=stage.requestPointerLock({unadjustedMovement:true})}catch(e){plainLock();noteRaw(isChromium?false:null);return}
+ if(p&&p.then)p.then(()=>noteRaw(isChromium?true:null),err=>{if(!isChromium||(err&&err.name==='NotSupportedError')){noteRaw(isChromium?false:null);plainLock()}});
+ else noteRaw(null);
+}
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===stage;if(!locked&&phase==='play'){phase='paused';pausedAt=performance.now()}else if(locked&&phase==='paused')resume()});
+for(const ev of ['keydown','keyup','keypress'])document.addEventListener(ev,e=>{if(running()&&(e.key===' '||e.key==='Enter'||e.code==='Space'||e.code==='Enter'||e.code==='NumpadEnter')){e.preventDefault();e.stopPropagation()}},true);
+const guarded=(btn,fn)=>()=>{if(running()){if(btn.dataset.sure!=='1'){btn.dataset.sure='1';const t=btn.textContent;btn.textContent='Restart run? Click again';setTimeout(()=>{btn.dataset.sure='';btn.textContent=t},3000);return}btn.dataset.sure=''}fn()};
+function resume(){if(tg&&pausedAt){const d=performance.now()-pausedAt;tg.t0+=d;if(tg.track){tg.last+=d;tg.next+=d}}pausedAt=0;phase='play'}
+$('start').onclick=guarded($('start'),startTest);
+$('fs').onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+
+stage.addEventListener('mousedown',e=>{
+ if(e.button!==0)return;
+ const now=performance.now();
+ if(phase==='idle'||phase==='done'){if(phase==='done'&&now-doneAt<1500)return;if(mode==='scorer')startScore();else if(phase==='idle')startTest();return}
+ if(!locked){goFS();lock();return}
+ if(phase==='ready'){if(now-readyAt<700)return;goFS();startSeg();return}
+ if(phase==='paused'){resume();return}
+ if(phase!=='play'||!tg||tg.track)return;
+ const dy=tg.y-cam.y,dp=tg.p-cam.p,err=Math.hypot(dy*Math.cos(rad(cam.p)),dp);
+ if(err<=tg.r)finish(true);else tg.miss++;
+});
+
+function onMove(e){
+ if(!locked||phase!=='play'||!tg)return;
+ const d=GAMES[runGame].yaw*curSens();
+ let evs=e.getCoalescedEvents?e.getCoalescedEvents():[];
+ if(evs.length>1){let sx=0,sy=0;for(const c of evs){sx+=c.movementX;sy+=c.movementY}if(sx!==e.movementX||sy!==e.movementY)evs=[e]}else evs=[e];
+ for(const c of evs){cam.y+=c.movementX*d;cam.p=Math.max(-85,Math.min(85,cam.p-c.movementY*d));if(!tg.track)tg.s.push([c.timeStamp||performance.now(),cam.y-tg.sy,cam.p-tg.sp])}
+}
+document.addEventListener('pointermove',onMove);
+
+function analyze(t,hitT){
+ const ux=t.dy/t.A,uy=t.dp/t.A,S=t.s;
+ const al=S.map(s=>s[1]*ux+s[2]*uy),pe=S.map(s=>-s[1]*uy+s[2]*ux);
+ const sp=S.map((s,i)=>{let j=i;while(j>0&&s[0]-S[j][0]<20)j--;const dt=s[0]-S[j][0];return dt>0?(al[i]-al[j])/dt:0});
+ let on=S.findIndex(s=>Math.hypot(s[1],s[2])>0.5);if(on<0)on=0;
+ let end=-1,pk=0;
+ for(let i=Math.max(1,on);i<S.length;i++){
+  if(S[i][0]-S[i-1][0]>25&&i-1>on){end=i-1;break}
+  pk=Math.max(pk,sp[i]);
+  if(pk>0.02&&al[i]>0.2*t.A&&sp[i]<0.15*pk){end=i;break}}
+ if(end<0)end=S.length-1;
+ return{os:(al[end]-t.A)/t.A*100,perp:Math.max(...pe.slice(0,end+1).map(Math.abs))/t.A*100,mt:Math.max(0,hitT-S[on][0]),rt:S[on][0]-t.t0};
+}
+
+function startSeg(){cam={y:0,p:0};origin={y:0,p:0};fi=0;if(blocks[bi])blocks[bi].bag=[];if(runMode==='scorer')rnd=seeded(COURSE+bi*104729+si*7919);phase='play';spawn()}
+function nextSeg(){fi=0;tg=null;si++;if(si>=segs.length){si=0;bi++}
+ if(bi>=blocks.length){phase='done';doneAt=performance.now();try{document.exitPointerLock()}catch(e){}exitFS();if(runMode==='scorer')scoreRun();else compute();return}
+ cam={y:0,p:0};origin={y:0,p:0};phase='ready';readyAt=performance.now()}
+function finish(hit){
+ const now=performance.now(),b=blocks[bi],S=segs[si];
+ const a=analyze(tg,now),land=a.os/100*tg.A,cls=Math.abs(land)<=tg.r?'on':land>0?'over':'under';
+ const rec={k:tg.k,A:tg.A,hit,miss:tg.miss,os:a.os,perp:a.perp,mt:hit?a.mt:TIMEOUT,cls};
+ if(fi>=S.warm)(S.id==='micro'?b.mi:b.fl).push(rec);
+ fi++;tg=null;
+ if(fi>=S.warm+S.sc){nextSeg();return}
+ spawn();
+}
+function stepTrack(now){
+ const t=tg,dt=Math.min(50,now-t.last)/1000;t.last=now;
+ t.y+=t.dir*t.v*dt;
+ if(now>=t.next||Math.abs(t.y)>22){t.dir=Math.abs(t.y)>22?-Math.sign(t.y):-t.dir;t.v=18+rnd()*20;t.next=now+250+rnd()*650}
+ const el=now-t.t0;
+ if(el>segs[2].skip){const ey=cam.y-t.y,ep=cam.p-t.p;t.e.push([Math.hypot(ey*Math.cos(rad(cam.p)),ep),ey*t.dir])}
+ if(el>=segs[2].dur){const E=t.e,n=E.length||1;const K=8,ch=[];for(let c=0;c<K;c++){const s=E.slice(Math.floor(c*E.length/K),Math.floor((c+1)*E.length/K));if(s.length)ch.push(mean(s.map(e=>e[0])))}blocks[bi].tr={on:E.filter(e=>e[0]<=P.RT).length/n*100,err:mean(E.map(e=>e[0])),bias:mean(E.map(e=>e[1])),ch};nextSeg()}
+}
+
+function project(y,p){const ty=rad(y),tp=rad(p);return pv([Math.cos(tp)*Math.sin(ty),Math.sin(tp),Math.cos(tp)*Math.cos(ty)])}
+function pv(v){
+ const cy=rad(cam.y),cp=rad(cam.p);
+ const f=[Math.cos(cp)*Math.sin(cy),Math.sin(cp),Math.cos(cp)*Math.cos(cy)],r=[Math.cos(cy),0,-Math.sin(cy)];
+ const u=[f[1]*r[2]-f[2]*r[1],f[2]*r[0]-f[0]*r[2],f[0]*r[1]-f[1]*r[0]];
+ const z=v[0]*f[0]+v[1]*f[1]+v[2]*f[2];if(z<=0.05)return null;
+ const F=(W/2)/Math.tan(rad(HFOV/2));
+ return{x:W/2+(v[0]*r[0]+v[1]*r[1]+v[2]*r[2])/z*F,y:H/2-(v[0]*u[0]+v[1]*u[1]+v[2]*u[2])/z*F,F,z};
+}
+
+function draw(){
+ if(phase==='idle'){try{const g=mode==='scorer'?sc.game:cfg.game;if(g!==draw.g||fovH(g)!==draw.h){draw.g=g;draw.h=fovH(g);useGame(g)}}catch(e){}}
+ ctx.fillStyle='#0b0c0e';ctx.fillRect(0,0,W,H);
+ const NEAR=0.1,F=(W/2)/Math.tan(rad(HFOV/2));
+ const cy=rad(cam.y),cp=rad(cam.p),f=[Math.cos(cp)*Math.sin(cy),Math.sin(cp),Math.cos(cp)*Math.cos(cy)],r=[Math.cos(cy),0,-Math.sin(cy)],u=[f[1]*r[2]-f[2]*r[1],f[2]*r[0]-f[0]*r[2],f[0]*r[1]-f[1]*r[0]];
+ const tc=v=>[v[0]*r[0]+v[1]*r[1]+v[2]*r[2],v[0]*u[0]+v[1]*u[1]+v[2]*u[2],v[0]*f[0]+v[1]*f[1]+v[2]*f[2]];
+ const sc=c=>[W/2+c[0]/c[2]*F,H/2-c[1]/c[2]*F];
+ const cut=(a,b)=>{const t=(NEAR-a[2])/(b[2]-a[2]);return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,NEAR]};
+ const face=(pts,fill)=>{const c=pts.map(tc),o=[];for(let i=0;i<c.length;i++){const a=c[i],b=c[(i+1)%c.length],ai=a[2]>=NEAR,bi2=b[2]>=NEAR;if(ai)o.push(a);if(ai!==bi2)o.push(cut(a,b))}
+  if(o.length<3)return;ctx.beginPath();o.forEach((q,i)=>{const s=sc(q);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1])});ctx.closePath();ctx.fillStyle=fill;ctx.fill()};
+ const line=(a,b,col)=>{let A=tc(a),B=tc(b);if(A[2]<NEAR&&B[2]<NEAR)return;if(A[2]<NEAR)A=cut(A,B);else if(B[2]<NEAR)B=cut(A,B);const s=sc(A),e=sc(B);ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(e[0],e[1]);ctx.stroke()};
+ const X=30,Y=10,Z=10,ZB=-10;
+ face([[-X,Y,ZB],[X,Y,ZB],[X,Y,Z],[-X,Y,Z]],'#131418');
+ face([[-X,-Y,ZB],[-X,-Y,Z],[X,-Y,Z],[X,-Y,ZB]],'#111215');
+ face([[-X,-Y,ZB],[-X,Y,ZB],[-X,Y,Z],[-X,-Y,Z]],'#15161a');
+ face([[X,-Y,ZB],[X,-Y,Z],[X,Y,Z],[X,Y,ZB]],'#15161a');
+ face([[-X,-Y,Z],[-X,Y,Z],[X,Y,Z],[X,-Y,Z]],'#17191d');
+ ctx.lineWidth=1;
+ for(let x=-X+2;x<X;x+=2)line([x,-Y,Z],[x,Y,Z],'#22252b');
+ for(let y=-Y+2;y<Y;y+=2)line([-X,y,Z],[X,y,Z],'#22252b');
+ for(let x=-X+4;x<X;x+=4)line([x,-Y,Z],[x,-Y,ZB],'#1b1d22');
+ for(let z=ZB+4;z<Z;z+=4)line([-X,-Y,z],[X,-Y,z],'#1b1d22');
+ [[[-X,-Y,Z],[X,-Y,Z]],[[-X,Y,Z],[X,Y,Z]],[[-X,-Y,Z],[-X,Y,Z]],[[X,-Y,Z],[X,Y,Z]]].forEach(([a,b])=>line(a,b,'#2c2f36'));
+ if(phase==='play'&&tg){const q=project(tg.y,tg.p);if(q){const rp=Math.tan(rad(tg.track?P.RT:tg.r))*q.F/q.z;
+  const g=ctx.createRadialGradient(q.x-rp*.35,q.y-rp*.35,rp*.1,q.x,q.y,rp);g.addColorStop(0,'#ff8a94');g.addColorStop(1,'#d8283a');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,q.y,Math.max(3,rp),0,7);ctx.fill()}
+  if(tg.track)stepTrack(performance.now());else if(performance.now()-tg.t0>TIMEOUT)finish(false)}
+ drawXh(ctx,Math.floor(W*DPR/2),Math.floor(H*DPR/2),xhScale(),cfg.xh);
+ let msg='';
+ if(phase==='idle')msg=mode==='scorer'?'Click here or press Start scored run':'Click here or press Start test';
+ else if(phase==='ready')msg=`${runMode==='scorer'?'Scored run':'Set '+(bi+1)+' of 5'} · ${segs[si].n}: ${segs[si].id==='track'?'keep your crosshair on the target. Click to start':segs[si].id==='micro'?'small, close targets. Click to start':'click to start'}`;
+ else if(phase==='paused')msg='Paused: click to resume';
+ else if(phase==='done')msg=runMode==='scorer'?'Done. Your score is below. Click to play again':'Done. Results are below';
+ if(msg){ctx.fillStyle='rgba(11,12,14,.75)';ctx.fillRect(0,H/2-60,W,44);ctx.fillStyle='#f1f1ee';ctx.font=`600 ${Math.round(Math.max(13,Math.min(20,W/40)))}px "Chakra Petch",sans-serif`;ctx.textAlign='center';ctx.fillText(msg,W/2,H/2-31);if(rawIn===false&&(phase==='ready'||phase==='paused')){ctx.fillStyle='#e0b34a';ctx.font='500 13px "Chakra Petch",sans-serif';ctx.fillText('Raw input is off: mouse acceleration may affect results. Chrome or Edge recommended.',W/2,H/2-72)}}
+ const U=segs.map(s=>s.id==='track'?Math.round(s.dur/800):s.warm+s.sc),per=U.reduce((a,b)=>a+b,0),total=(blocks.length||1)*per;let segDone=0;
+ if(si===2&&tg&&tg.track)segDone=Math.min(1,(performance.now()-tg.t0)/segs[2].dur)*U[2];else if(si<2)segDone=fi;
+ const doneN=bi*per+U.slice(0,si).reduce((a,b)=>a+b,0)+segDone;
+ $('prog').style.width=(phase==='idle'?0:phase==='done'?100:Math.min(100,doneN/total*100))+'%';
+ const S=segs[si];
+ $('hud').textContent=phase==='play'||phase==='ready'||phase==='paused'?`${runMode==='scorer'?'Scored run':'Set '+Math.min(bi+1,5)+' / 5'} · ${S.n}${S.id==='track'?(tg&&tg.track?' · '+Math.max(0,Math.ceil((S.dur-(performance.now()-tg.t0))/1000))+'s':''):' · '+(fi<S.warm?'warm-up':(fi-S.warm+1)+' / '+S.sc)}`:'';
+ $('status').textContent=phase==='idle'?(mode==='scorer'?'Pick a sens above, then press Start scored run.':'Set up above, then press Start test.'):phase==='done'?(runMode==='scorer'?'Run complete.':'Test complete.'):(runMode==='scorer'?'Esc pauses. Same course every run.':'Esc pauses. Sens is hidden until the end.');
+ requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+function linfit(x,y){const n=x.length,mx=mean(x),my=mean(y);let sxy=0,sxx=0;for(let i=0;i<n;i++){sxy+=(x[i]-mx)*(y[i]-my);sxx+=(x[i]-mx)**2}const m=sxx?sxy/sxx:0;return{m,b:my-m*mx}}
+function quadfit(x,y){let S=[0,0,0,0,0],T=[0,0,0];for(let i=0;i<x.length;i++){let p=1;for(let k=0;k<5;k++){S[k]+=p;if(k<3)T[k]+=p*y[i];p*=x[i]}}
+ const M=[[S[4],S[3],S[2],T[2]],[S[3],S[2],S[1],T[1]],[S[2],S[1],S[0],T[0]]];
+ for(let c=0;c<3;c++){let pv=c;for(let r=c+1;r<3;r++)if(Math.abs(M[r][c])>Math.abs(M[pv][c]))pv=r;[M[c],M[pv]]=[M[pv],M[c]];if(Math.abs(M[c][c])<1e-12)return null;
+  for(let r=0;r<3;r++)if(r!==c){const f=M[r][c]/M[c][c];for(let k=c;k<4;k++)M[r][k]-=f*M[c][k]}}
+ return{a:M[0][3]/M[0][0],b:M[1][3]/M[1][1],c:M[2][3]/M[2][2]}}
+
+function scnFit(xs,ys,mode,xmin,xmax,needEffect){
+ if(needEffect&&mode==='quad'){const mx=Math.max(...ys),mn=Math.min(...ys),av=mean(ys);if(!(av>0)||(mx-mn)/av<0.12)return{f:null,x:null,flat:true}}
+ if(mode==='lin'){const f=linfit(xs,ys);return{f,x:f.m>2?Math.max(xmin-0.4,Math.min(xmax+0.4,(OS_TARGET-f.b)/f.m)):null}}
+ const f=quadfit(xs,ys);let x;if(f&&f.a>0)x=Math.max(xmin-0.15,Math.min(xmax+0.15,-f.b/(2*f.a)));else{let bi2=0;ys.forEach((y,i)=>{if(y<ys[bi2])bi2=i});x=xs[bi2]}return{f,x}}
+function summ(blks){return [...blks].sort((a,b)=>a.sens-b.sens).map(b=>{
+  const os=med(b.fl.map(f=>f.os)),eff=med(b.fl.map(f=>f.mt+150*f.miss)),acc=b.fl.filter(f=>f.hit&&!f.miss).length/(b.fl.length||1);
+  const n=b.fl.length||1,over=b.fl.filter(f=>f.cls==='over').length/n*100,under=b.fl.filter(f=>f.cls==='under').length/n*100;
+  const mos=med(b.mi.map(f=>f.os)),meff=med(b.mi.map(f=>f.mt+150*f.miss)),macc=b.mi.filter(f=>f.hit&&!f.miss).length/(b.mi.length||1);
+  const tr=b.tr||{on:0,err:NaN,bias:NaN};
+  return{sens:b.sens,x:Math.log(b.sens),os,eff,acc,over,under,on:100-over-under,bal:over-under,mos,meff,macc,ton:tr.on,terr:tr.err,tbias:tr.bias,fl:b.fl,mi:b.mi}})}
+function estimate(bs,gid){
+ const xs=bs.map(b=>b.x),xmin=Math.min(...xs),xmax=Math.max(...xs);
+ const L0=scnFit(xs,bs.map(b=>b.os),'lin',xmin,xmax),x0=L0.x;
+ const Q0=scnFit(xs,bs.map(b=>b.eff),'quad',xmin,xmax),xm=Q0.x;
+ const bf=linfit(xs,bs.map(b=>b.bal));
+ let xb=null;if(bf.m>15)xb=Math.max(xmin-0.4,Math.min(xmax+0.4,-bf.b/bf.m));
+ const accs=[x0,xb].filter(v=>v!=null),xa=accs.length?mean(accs):null;
+ const xf=xa!=null?(xa+xm)/2:xm;
+ const ML=scnFit(xs,bs.map(b=>b.mos),'lin',xmin,xmax),MQ=scnFit(xs,bs.map(b=>b.meff),'quad',xmin,xmax,true);
+ const mxs=[ML.x,MQ.x].filter(v=>v!=null),xmu=mxs.length?mean(mxs):null;
+ const trOk=bs.every(b=>isFinite(b.terr)),TQ=trOk?scnFit(xs,bs.map(b=>b.terr),'quad',xmin,xmax,true):{f:null,x:null};
+ const w=SW[gid]||SW.val;
+ const scAll=[{id:'flick',n:'Flicks',x:xf,w:w[0]},{id:'micro',n:'Micro-adjust',x:xmu,w:w[1]},{id:'track',n:'Tracking',x:TQ.x,w:w[2]}];
+ const sc=scAll.filter(s=>s.x!=null&&isFinite(s.x)),skipped=scAll.filter(s=>!(s.x!=null&&isFinite(s.x))).map(s=>s.n);
+ const ws=sc.reduce((a,s)=>a+s.w,0);if(!ws)return null;
+ const xr=sc.reduce((a,s)=>a+s.w*s.x,0)/ws;
+ const sx=sc.map(s=>s.x),diff=sx.length>1?Math.max(...sx)-Math.min(...sx):1;
+ const fe=[x0,xb,xm].filter(v=>v!=null),fd=fe.length>1?Math.max(...fe)-Math.min(...fe):0.3;
+ return{xmin,xmax,L0,Q0,ML,MQ,TQ,x0,xb,xm,sc,skipped,xr,sx,diff,fd}}
+const resample=(a,r)=>a.map(()=>a[r()*a.length|0]);
+function bootRange(blks,gid,n=300){
+ const r=seeded(424242),out=[];
+ for(let i=0;i<n;i++){
+  const bb=blks.map(b=>({sens:b.sens,fl:b.fl.length?resample(b.fl,r):[],mi:b.mi.length?resample(b.mi,r):[],tr:b.tr?{...b.tr,err:b.tr.ch&&b.tr.ch.length?mean(resample(b.tr.ch,r)):b.tr.err}:null}));
+  const e=estimate(summ(bb),gid);if(e&&isFinite(e.xr))out.push(e.xr)}
+ if(out.length<n/2)return null;out.sort((a,b)=>a-b);
+ const q=p=>out[Math.round(p*(out.length-1))];return{lo:q(0.1),hi:q(0.9)}}
+const hwConf=hw=>hw<=0.05?'High':hw<=0.12?'Medium':'Low';
+function compute(){
+ const G=GAMES[cfg.game],bs=summ(blocks),e=estimate(bs,cfg.game);
+ if(!e){phase='idle';return}
+ const {xmin,xmax,L0,Q0,ML,MQ,TQ,x0,xb,xm,sc,skipped,xr,sx,diff,fd}=e,lf=L0.f,qf=Q0.f,rec=Math.exp(xr);
+ const fconf=fd<0.1?'High':fd<0.25?'Medium':'Low',agree=sx.length<2?'Not enough data':diff<0.15?'Close':diff<0.3?'Some difference':'Far apart';
+ let lo=null,hi=null,hw=null,sig=null,conf;
+ const br=bootRange(blocks,cfg.game);
+ if(br){const mh=Math.log(1.025),l=Math.min(br.lo,xr,xr-mh),h=Math.max(br.hi,xr,xr+mh);hw=Math.sqrt(Math.exp(h-l))-1;sig=Math.max(0.01,(h-l)/(2*1.2816));conf=hwConf(hw);lo=Math.exp(l);hi=Math.exp(h)}
+ else conf=(fd<0.1&&diff<0.2)?'High':(fd>=0.25||diff>=0.4)?'Low':'Medium';
+ const edge=xr<=xmin+0.05?'low':xr>=xmax-0.05?'high':'';
+ const all=bs.flatMap(b=>b.fl.map(f=>({...f,rel:f.os-b.os})));
+ const N=all.length||1;
+ result={fov:fovVal(runGame),prof:GPROF[runGame],G,gid:cfg.game,dpi:cfg.dpi,mouse:cfg.mouse,d:new Date().toLocaleDateString(),savedId:null,bs,lf,qf,x0,xb,xm,mlf:ML.f,mqf:MQ.f,tqf:TQ.f,sc,skipped,rec,lo,hi,hw,sig,raw:runRaw,conf,fconf,agree,edge,all,over:all.filter(f=>f.cls==='over').length/N*100,under:all.filter(f=>f.cls==='under').length/N*100,
+  mt:med(all.filter(f=>f.hit).map(f=>f.mt)),acc:all.filter(f=>f.hit&&!f.miss).length/(all.length||1),drift:mean(all.map(f=>f.perp))};
+ latest=result;render();
+}
+
+function nextStep(r){const G=r.G,v=fmt(r.rec,G.dp)+(G.u||'');
+ if(r.raw===false)return'Next: fix raw input (see the note below), then run the test again. This result may be skewed.';
+ if(r.edge)return`Next: your best sens may be ${r.edge==='low'?'below':'above'} what was tested. Press Refine around this to test around ${v}.`;
+ if(r.conf==='High')return`Next: play on ${v} for a few days. If it still feels right, you're set. Use Score this sens to compare it with your old sens.`;
+ if(r.conf==='Medium')return`Next: press Refine around this to tighten the range, or save this and run again another day, then combine the runs below.`;
+ return`Next: your aim varied a lot this run, so save it, run again later, and combine the runs below for a reliable answer.`}
+function render(){
+ const r=result;if(!r)return;const G=r.G,dpi=r.dpi;
+ $('viewing').innerHTML=r.savedId?`<div class="card" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:18px"><span>Viewing saved run: <b>${esc(r.d)}</b> · ${esc(r.mouse||'Unnamed')} · ${esc(G.n)} at ${esc(dpi)} DPI</span>${latest&&latest!==r?'<button id="backLatest">Back to latest test</button>':''}</div>`:'';
+ if($('backLatest'))$('backLatest').onclick=()=>{result=latest;render()};
+ $('save').style.display=r.savedId?'none':'';$('saveMsg').textContent='';
+ $('results').classList.add('on');
+ $('recVal').textContent=fmt(r.rec,G.dp)+(G.u||'');
+ $('recRange').innerHTML=r.lo!=null?`Likely range <b>${fmt(r.lo,G.dp)} – ${fmt(r.hi,G.dp)}${G.u||''}</b> <span class="tiny">(±${Math.max(1,Math.round(r.hw*100))}%)</span>`:'';
+ $('rawNote').hidden=!(r.raw===false||r.raw===null);$('rawNote').textContent=r.raw===false?'Raw mouse input was off for this run, so mouse acceleration may have skewed these results. Use Chrome or Edge, or turn off "Enhance pointer precision" in Windows mouse settings, then run it again.':r.raw===null?'This browser couldn\'t confirm raw mouse input, so mouse acceleration may have skewed these results. Chrome or Edge give the most accurate results.':'';
+ $('recMeta').textContent=`${G.n} at ${dpi} DPI${r.fov&&!(FOVS[r.gid]||{}).fixed?` · FOV ${+(+r.fov).toFixed(1)}`:''} · ${cm360(G.yaw,r.rec,dpi).toFixed(1)} cm/360 · confidence: ${r.conf}`;
+ $('subconf').innerHTML=r.fconf?`<span>Flick consistency: <b>${esc(r.fconf)}</b></span><span>Skills agree: <b>${esc(r.agree)}</b></span>`:'';
+ let sp;
+ if(r.sc&&r.sc.length){sp=r.sc.map(s=>`${s.n} point${s.n==='Flicks'?'':'s'} to ${fmt(Math.exp(s.x),G.dp)}${G.u||''}`).join(', ')+`. For ${G.n.split(' (')[0]}, the estimate weights them ${r.sc.map(s=>Math.round(s.w*100)+'%').join(' / ')}.`+(r.skipped&&r.skipped.length?` ${r.skipped.join(' and ')} showed no clear preference between the sens values tested, so ${r.skipped.length>1?'they were':'it was'} left out.`:'')}
+ else{const parts=[];if(r.x0!=null)parts.push(`landing distance points to ${fmt(Math.exp(r.x0),G.dp)}`);if(r.xb!=null)parts.push(`your over/under balance points to ${fmt(Math.exp(r.xb),G.dp)}`);parts.push(`speed points to ${fmt(Math.exp(r.xm),G.dp)}`);
+  sp=parts.length>1?`${parts.join(', ').replace(/^./,c=>c.toUpperCase())}. The estimate weighs accuracy and speed equally.`:`Your landing didn't change clearly with sens, so this estimate is based on speed only.`}
+ $('recNext').textContent=nextStep(r);
+ $('recNote').textContent=sp+(r.lo!=null?' The range is where your best sens most likely sits, based on how much your flicks varied. Any sens inside it will aim essentially the same, so small differences like 0.165 vs 0.167 are within your normal variation.':'')+(r.edge?` It's at the ${r.edge} end of what was tested, so run Refine to test around it.`:r.conf!=='High'?' Run Refine to tighten it up.':'')+' Take it as a starting point, then play on it for a few days.';
+ const on=100-r.over-r.under;
+ $('split').innerHTML=`<div class="bar"><i style="width:${r.under}%;background:#8fb3c9"></i><i style="width:${on}%;background:#7dffb0"></i><i style="width:${r.over}%;background:#ff4655"></i></div>
+  <div class="row" style="justify-content:space-between;margin-top:8px"><span><b class="num" style="font-size:22px">${Math.round(r.under)}%</b> underflicks</span><span><b class="num" style="font-size:22px">${Math.round(on)}%</b> on target</span><span><b class="num" style="font-size:22px">${Math.round(r.over)}%</b> overflicks</span></div>
+  ${(()=>{const nb=r.bs.reduce((a,b)=>Math.abs(b.x-Math.log(r.rec))<Math.abs(a.x-Math.log(r.rec))?b:a);return`<p style="margin:12px 0 0">At ${fmt(nb.sens,G.dp)}${G.u||''}, the tested sens closest to your estimate: <span class="neg">${Math.round(nb.under)}% under</span>, ${Math.round(nb.on)}% on target, <span class="pos">${Math.round(nb.over)}% over</span>.</p>`})()}
+  <p class="tiny" style="margin:8px 0 0">The bar covers all ${r.all.length} scored flicks across every sens tested, so the slow and fast sets pull it both ways. "On target" means your first flick stopped inside the target before any correction.</p>`;
+ const nbx=r.bs.reduce((a,b)=>Math.abs(b.x-Math.log(r.rec))<Math.abs(a.x-Math.log(r.rec))?b:a);
+ $('scn').style.display=r.sc?'':'none';
+ if(r.sc){const what={flick:`${Math.round(nbx.eff)} ms to hit, ${Math.round(nbx.acc*100)}% first-click hits`,micro:isFinite(nbx.meff)?`${Math.round(nbx.meff)} ms to hit, landing ${nbx.mos>0?'+':''}${(nbx.mos||0).toFixed(0)}%`:'–',track:isFinite(nbx.terr)?`${Math.round(nbx.ton)}% on target, ${nbx.tbias<0?'behind':'ahead'} by ${Math.abs(nbx.tbias).toFixed(1)}° on average`:'–'};
+  const ids={Flicks:'flick','Micro-adjust':'micro',Tracking:'track'};$('scnBody').innerHTML=r.sc.map(s=>`<tr><td>${s.n}</td><td class="n">${fmt(Math.exp(s.x),G.dp)}${G.u||''}</td><td class="n">${Math.round(s.w/r.sc.reduce((a,b)=>a+b.w,0)*100)}%</td><td>${what[s.id]}</td></tr>`).join('')+(r.skipped||[]).map(n=>`<tr><td>${n}</td><td class="n">No clear preference</td><td class="n">0%</td><td>${what[ids[n]]}</td></tr>`).join('');
+  $('scnNote').textContent=`"At ${fmt(nbx.sens,G.dp)}${G.u||''}" is the tested sens closest to your estimate. The further apart the three estimates are, the more your sens is a compromise between skills, and the lower the confidence.`}
+ $('conv').innerHTML=Object.values(GAMES).map(g=>{const s=r.rec*G.yaw/g.yaw;return`<tr><td>${g.n}</td><td class="n">${fmt(s,g.dp)}${g.u||''}</td><td class="n">${cm360(g.yaw,s,dpi).toFixed(1)}</td></tr>`}).join('');
+ $('blocks').innerHTML=r.bs.map(b=>`<tr><td>${fmt(b.sens,G.dp)}${G.u||''}</td><td class="n">${cm360(G.yaw,b.sens,dpi).toFixed(1)}</td><td class="n ${b.os>0?'pos':'neg'}">${b.os>0?'+':''}${b.os.toFixed(1)}%</td><td class="n"><span class="pos">${Math.round(b.over)}%</span> / ${Math.round(b.on)}% / <span class="neg">${Math.round(b.under)}%</span></td><td class="n">${Math.round(b.eff)} ms</td><td class="n">${Math.round(b.acc*100)}%</td><td class="n">${isFinite(b.meff)?Math.round(b.meff)+' ms':'–'}</td><td class="n">${isFinite(b.terr)?Math.round(b.ton)+'%':'–'}</td></tr>`).join('');
+ $('dirs').innerHTML=DIRN.map((n,k)=>{const f=r.all.filter(x=>x.k===k);if(!f.length)return'';const rel=mean(f.map(x=>x.rel)),dr=mean(f.map(x=>x.perp));
+  return`<tr><td>${n}</td><td class="n">${f.length}</td><td class="n ${Math.abs(rel)<3?'':rel>0?'pos':'neg'}">${rel>0?'+':''}${rel.toFixed(1)}% ${Math.abs(rel)<3?'(typical)':rel>0?'(goes long)':'(falls short)'}</td><td class="n"><span class="pos">${Math.round(f.filter(x=>x.cls==='over').length/f.length*100)}%</span> / <span class="neg">${Math.round(f.filter(x=>x.cls==='under').length/f.length*100)}%</span></td><td class="n">${dr.toFixed(1)}%</td></tr>`}).join('');
+ const hz=mean(r.all.filter(x=>x.k===0||x.k===4).map(x=>x.rel)),vt=mean(r.all.filter(x=>x.k===2||x.k===6).map(x=>x.rel));
+ $('hv').textContent=isFinite(hz)&&isFinite(vt)?(Math.abs(vt-hz)<4?`Horizontal and vertical flicks land about the same (${(vt-hz).toFixed(1)} points apart), so there's no sign you need a different vertical sens.`:`Vertical flicks land ${Math.abs(vt-hz).toFixed(1)} points ${vt<hz?'shorter':'longer'} than horizontal ones. Run the test a couple more times; if this holds, it's a real directional bias.`):'';
+ chart($('chOs'),r.bs.map(b=>[b.x,b.os]),x=>r.lf.m*x+r.lf.b,OS_TARGET,'%');
+ chart($('chT'),r.bs.map(b=>[b.x,b.eff]),r.qf&&r.qf.a>0?x=>r.qf.a*x*x+r.qf.b*x+r.qf.c:null,null,' ms');
+ const hasTr=r.bs.every(b=>isFinite(b.terr));$('trCard').style.display=hasTr?'':'none';
+ if(hasTr)chart($('chTr'),r.bs.map(b=>[b.x,b.terr]),r.tqf&&r.tqf.a>0?x=>r.tqf.a*x*x+r.tqf.b*x+r.tqf.c:null,null,'°',1);
+}
+
+function chart(svg,pts,fn,ref,unit,dec=0){
+ const draw=()=>{if(!result)return;const W=svg.clientWidth,H=svg.clientHeight,narrow=W<420,G=result.G;if(!W)return;
+  const L=narrow?44:56,Rm=12,T=14,B=34;
+  const xs=pts.map(p=>p[0]),x0=Math.min(...xs)-0.08,x1=Math.max(...xs)+0.08;
+  let ys=pts.map(p=>p[1]);if(ref!=null)ys.push(ref);let y0=Math.min(...ys),y1=Math.max(...ys);const pad=(y1-y0)*0.15||5;y0-=pad;y1+=pad;
+  const X=x=>L+(x-x0)/(x1-x0)*(W-L-Rm),Y=y=>T+(1-(y-y0)/(y1-y0))*(H-T-B);
+  let s='';
+  for(let i=0;i<=3;i++){const v=y0+(y1-y0)*i/3;s+=`<line x1="${L}" x2="${W-Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${v.toFixed(dec)}${unit}</text>`}
+  if(ref!=null)s+=`<line x1="${L}" x2="${W-Rm}" y1="${Y(ref)}" y2="${Y(ref)}" stroke="#ff4655" stroke-dasharray="4 4" opacity=".7"/>`;
+  if(fn){let d='';for(let i=0;i<=40;i++){const x=x0+(x1-x0)*i/40,v=fn(x);d+=(i?'L':'M')+X(x).toFixed(1)+' '+Math.max(T,Math.min(H-B,Y(v))).toFixed(1)}s+=`<path d="${d}" fill="none" stroke="#8fb3c9" stroke-width="2"/>`}
+  const rx=Math.log(result.rec);if(rx>=x0&&rx<=x1)s+=`<line x1="${X(rx)}" x2="${X(rx)}" y1="${T}" y2="${H-B}" stroke="#ff4655" stroke-width="2"/>`;
+  pts.forEach(p=>{s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" fill="#8fb3c9" style="stroke:var(--panel)" stroke-width="2"/>`;
+   if(!narrow||pts.indexOf(p)%2===0)s+=`<text x="${X(p[0])}" y="${H-12}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".6">${Math.exp(p[0]).toFixed(G.dp)}</text>`});
+  svg.innerHTML=s};
+ if(svg._ro)svg._ro.disconnect();svg._ro=new ResizeObserver(draw);svg._ro.observe(svg);draw();
+}
+
+function refineAt(gid,dpi,mouse,rec){const G=GAMES[gid]||GAMES.val;cfg.game=gid;$('game').value=gid;cfg.dpi=dpi;$('dpi').value=dpi;if(mouse!=null){cfg.mouse=mouse;$('mouse').value=mouse}cfg.sens=+rec.toFixed(G.dp+1);$('sens').value=+rec.toFixed(G.dp);$('mode').value='refine';cfg.mode='refine';store.set('flickCfg',cfg);
+ stage.scrollIntoView({behavior:'smooth',block:'center'});startTest()}
+$('refine').onclick=()=>{if(!result)return;refineAt(result.gid,result.dpi,result.mouse,result.rec)};
+
+let saved=store.get('flickRuns',[]);
+const pack=r=>({fov:r.fov,prof:r.prof,lo:r.lo,hi:r.hi,hw:r.hw,sig:r.sig,raw:r.raw,ver:'1.9',fconf:r.fconf,agree:r.agree,sc:r.sc,skipped:r.skipped,mlf:r.mlf,mqf:r.mqf,tqf:r.tqf,gid:r.gid,dpi:r.dpi,mouse:r.mouse,d:r.d,lf:r.lf,qf:r.qf,x0:r.x0,xb:r.xb,xm:r.xm,rec:r.rec,conf:r.conf,edge:r.edge,over:r.over,under:r.under,mt:r.mt,acc:r.acc,drift:r.drift,
+ bs:r.bs.map(b=>({sens:b.sens,x:b.x,os:b.os,eff:b.eff,acc:b.acc,over:b.over,under:b.under,on:b.on,bal:b.bal,mos:b.mos,meff:b.meff,macc:b.macc,ton:b.ton,terr:b.terr,tbias:b.tbias})),
+ all:r.all.map(f=>({k:f.k,os:+f.os.toFixed(2),rel:+f.rel.toFixed(2),perp:+f.perp.toFixed(2),mt:Math.round(f.mt),miss:f.miss,hit:f.hit,cls:f.cls}))});
+const unpack=(s)=>({...s.full,G:GAMES[s.full.gid]||GAMES.val,savedId:s.id});
+const picks=new Set();
+const SIG0={High:0.06,Medium:0.12,Low:0.22};
+function comboUI(){const ok=saved.filter(s=>picks.has(s.id)&&s.full).length;$('combine').disabled=ok<2;$('combine').textContent=ok>=2?`Combine ${ok} runs`:'Combine selected runs'}
+$('hist').addEventListener('change',e=>{const c=e.target.closest('input[data-pick]');if(!c)return;const id=+c.dataset.pick;if(c.checked)picks.add(id);else picks.delete(id);comboUI()});
+let combo=null;
+$('combine').onclick=()=>{
+ const runs=saved.filter(s=>picks.has(s.id)&&s.full);if(runs.length<2)return;
+ const ref=runs[runs.length-1].full,RG=GAMES[ref.gid]||GAMES.val,rdpi=ref.dpi;
+ const it=runs.map(s=>{const f=s.full,g=GAMES[f.gid]||GAMES.val,v=f.rec*(g.yaw*f.dpi)/(RG.yaw*rdpi);return{s,f,v,x:Math.log(v),sg:f.sig!=null?f.sig:(SIG0[f.conf]||0.15),approx:f.sig==null,conv:f.gid!==ref.gid||f.dpi!==rdpi}});
+ const w=it.map(i=>1/(i.sg*i.sg)),Sw=w.reduce((a,b)=>a+b,0),xb=it.reduce((a,i,k)=>a+w[k]*i.x,0)/Sw;
+ const Q=it.reduce((a,i,k)=>a+w[k]*(i.x-xb)**2,0),Sw2=w.reduce((a,b)=>a+b*b,0),tau2=Math.max(0,(Q-(it.length-1))/(Sw-Sw2/Sw));
+ const w2=it.map(i=>1/(i.sg*i.sg+tau2)),S2=w2.reduce((a,b)=>a+b,0),xc=it.reduce((a,i,k)=>a+w2[k]*i.x,0)/S2,se=Math.max(Math.log(1.02)/1.2816,Math.sqrt(1/S2));
+ const lo=Math.exp(xc-1.2816*se),hi=Math.exp(xc+1.2816*se),hw=Math.sqrt(hi/lo)-1;
+ combo={gid:ref.gid,dpi:rdpi,mouse:ref.mouse,rec:Math.exp(xc),lo,hi,hw,conf:hwConf(hw),agree:tau2===0,n:it.length,it};
+ const G=RG,c=combo;
+ $('combo').innerHTML=`<span class="tiny">Combined estimate from ${c.n} runs</span>
+  <div class="big num">${fmt(c.rec,G.dp)}${G.u||''}</div>
+  <div class="rng">Likely range <b>${fmt(lo,G.dp)} – ${fmt(hi,G.dp)}${G.u||''}</b> <span class="tiny">(±${Math.max(1,Math.round(hw*100))}%)</span></div>
+  <p class="mute" style="margin-top:8px">${esc(G.n)} at ${esc(rdpi)} DPI · ${cm360(G.yaw,c.rec,rdpi).toFixed(1)} cm/360 · confidence: ${c.conf}</p>
+  <p>${c.agree?'Your runs agree with each other, so combining them tightens the range.':'Your runs differ more than their own spread explains. That usually comes down to day-to-day form, so the range is widened to account for it. More runs on different days will settle it.'}${it.some(i=>i.conv)?` Runs from other games or DPIs were converted to ${esc(G.n.split(' (')[0])} at ${esc(rdpi)} DPI, keeping cm/360 the same.`:''}${it.some(i=>i.approx)?' Runs saved before version 1.4 have no range of their own, so their spread is estimated from their confidence.':''}</p>
+  <table class="stack"><thead><tr><th>Date</th><th>Mouse</th><th class="n">Estimate</th><th class="n">Spread</th></tr></thead><tbody>${it.map(i=>`<tr><td>${esc(i.s.d)}</td><td>${esc(i.s.mouse||'Unnamed')}</td><td class="n">${fmt(i.v,G.dp)}${G.u||''}</td><td class="n">±${Math.round((Math.exp(1.2816*i.sg)-1)*100)}%${i.approx?' (est.)':''}</td></tr>`).join('')}</tbody></table>
+  <div class="row" style="margin-top:12px"><button class="primary" id="comboRefine">Refine around this</button><button id="comboShare">Share image</button><button id="comboCopy">Copy combined result</button></div><p class="tiny" id="comboMsg" aria-live="polite"></p>`;
+ $('combo').hidden=false;
+ $('comboRefine').onclick=()=>refineAt(c.gid,c.dpi,c.mouse,c.rec);
+ $('comboShare').onclick=()=>shareCard(resCard({...c,G},`Combined over ${c.n} runs: my`),`My ${G.n.split(' (')[0]} sens from SensDial, combined over ${c.n} runs: ${fmt(c.rec,G.dp)}${G.u||''} (likely ${fmt(lo,G.dp)}–${fmt(hi,G.dp)}). Find yours: ${SITE}`,$('comboMsg'),`sensdial-${c.gid}-${fmt(c.rec,G.dp)}.png`);
+ $('comboCopy').onclick=()=>copyText(`My ${G.n.split(' (')[0]} sens from SensDial, combined over ${c.n} runs: ${fmt(c.rec,G.dp)}${G.u||''} at ${c.dpi} DPI (${cm360(G.yaw,c.rec,c.dpi).toFixed(1)} cm/360), likely range ${fmt(lo,G.dp)}–${fmt(hi,G.dp)}${G.u||''}, confidence ${c.conf}.`,$('comboMsg'),'Copied. Paste it anywhere.');
+ $('combo').scrollIntoView({behavior:'smooth',block:'nearest'})};
+function renderHist(){
+ const vid=result&&result.savedId;
+ $('hist').innerHTML=saved.length?saved.map((h,i)=>[h,i]).reverse().map(([h,i])=>`<tr${h.id&&h.id===vid?' style="background:light-dark(#fff0f1,#2a1a1d)"':''}><td>${h.full?`<input type="checkbox" data-pick="${h.id}" aria-label="Select this run to combine"${picks.has(h.id)?' checked':''}>`:''}</td><td>${esc(h.d)}</td><td>${esc(h.mouse||'Unnamed')}</td><td class="n">${esc(h.rec)}</td><td>${h.conf?esc(h.conf)+(h.hw!=null?' · ±'+esc(h.hw)+'%':''):'–'}</td><td class="n">${esc(h.cm)}</td><td class="n">${esc(h.mt)} ms</td><td class="n">${esc(h.acc)}%</td><td class="n">${h.over!=null?esc(h.over)+'% / '+esc(h.under)+'%':'–'}</td><td class="n">${esc(h.drift)}%</td>
+  <td class="n"><span class="row" style="justify-content:flex-end;flex-wrap:nowrap">${h.full?`<button data-view="${i}">View</button>`:'<span class="tiny">No details</span>'}<button data-del="${i}" aria-label="Delete run">✕</button></span></td></tr>`).join('')
+  :'<tr><td colspan="11" class="mute">No saved runs yet. Finish a test and press Save result.</td></tr>'}
+$('hist').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.view!=null){const s=saved[+b.dataset.view];if(!s||!s.full)return;result=unpack(s);render();renderHist();$('results').scrollIntoView({behavior:'smooth',block:'start'})}
+ else if(b.dataset.del!=null){const i=+b.dataset.del,s=saved[i];if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Delete?';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='✕'}},3000);return}
+  saved.splice(i,1);if(s)picks.delete(s.id);comboUI();store.set('flickRuns',saved);if(result&&s&&result.savedId===s.id){result=latest&&latest!==result?latest:null;if(result)render();else $('results').classList.remove('on')}renderHist()}};
+$('save').onclick=()=>{if(!result||result.savedId)return;const G=result.G,id=Date.now();
+ saved.push({id,d:result.d,mouse:result.mouse,rec:fmt(result.rec,G.dp)+(G.u||'')+' '+G.n.split(' ')[0],cm:cm360(G.yaw,result.rec,result.dpi).toFixed(1),mt:Math.round(result.mt),acc:Math.round(result.acc*100),conf:result.conf,hw:result.hw!=null?Math.max(1,Math.round(result.hw*100)):null,over:Math.round(result.over),under:Math.round(result.under),drift:result.drift.toFixed(1),full:pack(result)});
+ saved=saved.slice(-30);store.set('flickRuns',saved);result.savedId=id;render();renderHist();$('saveMsg').textContent='Saved.'};
+$('clearH').onclick=()=>{if($('clearH').dataset.sure!=='1'){$('clearH').dataset.sure='1';$('clearH').textContent='Click again to clear all';setTimeout(()=>{$('clearH').dataset.sure='';$('clearH').textContent='Clear saved runs'},3000);return}
+ saved=[];picks.clear();$('combo').hidden=true;comboUI();store.set('flickRuns',saved);if(result&&result.savedId){result.savedId=null;if(result!==latest){result=latest;if(result)render();else $('results').classList.remove('on')}}renderHist()};
+renderHist();comboUI();
+
+let mode='finder';
+function setMode(m){mode=m==='scorer'?'scorer':'finder';document.body.dataset.mode=mode;$('tabF').setAttribute('aria-selected',mode==='finder');$('tabS').setAttribute('aria-selected',mode==='scorer');
+ if(phase==='play'||phase==='ready'||phase==='paused'){if(runMode!==mode){phase='idle';tg=null;blocks=[];try{document.exitPointerLock()}catch(e){}}}
+ if(phase==='done'&&runMode!==mode)phase='idle'}
+const route=()=>{const hs=(location.hash||'#finder').slice(1);if(hs==='finder'||hs==='scorer')setMode(hs);else setMode(mode)};
+window.addEventListener('hashchange',route);
+
+let sc=store.get('scorerCfg',{game:cfg.game,sens:cfg.sens,dpi:cfg.dpi,mouse:cfg.mouse||''});
+$('scGame').innerHTML=Object.entries(GAMES).map(([k,g])=>`<option value="${k}">${g.n}</option>`).join('');
+$('lbGame').innerHTML=Object.entries(GAMES).map(([k,g])=>`<option value="${k}">${g.n}</option>`).join('');
+for(const k of ['game','sens','dpi','mouse'])$('sc'+k[0].toUpperCase()+k.slice(1)).value=sc[k];
+$('lbGame').value=sc.game;
+function readSc(){const s=parseFloat($('scSens').value),d=parseFloat($('scDpi').value);const ng=$('scGame').value;
+ if(ng!==sc.game&&s>0){const c=s*GAMES[sc.game].yaw/GAMES[ng].yaw;sc.sens=+c.toFixed(GAMES[ng].dp+1);$('scSens').value=+c.toFixed(GAMES[ng].dp);$('lbGame').value=ng;renderLb()}else if(s>0)sc.sens=s;
+ sc.game=ng;if(d>=100)sc.dpi=d;sc.mouse=$('scMouse').value.trim();store.set('scorerCfg',sc);
+ const G=GAMES[sc.game];$('scCm').textContent=cm360(G.yaw,sc.sens,sc.dpi).toFixed(1)}
+for(const k of ['scGame','scSens','scDpi','scMouse'])$(k).onchange=readSc;
+$('scFov').onchange=()=>{setFov(sc.game,parseFloat($('scFov').value));fovUI(sc.game,$('scFov'),'scFovNote');if(cfg.game===sc.game)fovUI(cfg.game,$('fov'),'fovNote')};
+$('scGame').addEventListener('change',()=>fovUI(sc.game,$('scFov'),'scFovNote'));
+fovUI(sc.game,$('scFov'),'scFovNote');
+$('scSens').oninput=()=>{const s=parseFloat($('scSens').value);if(s>0)$('scCm').textContent=cm360(GAMES[$('scGame').value].yaw,s,sc.dpi).toFixed(1)};
+function startScore(){
+ readSc();try{stage.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}runMode='scorer';segs=SEGS_S;rnd=seeded(COURSE);runGame=sc.game;useGame(runGame);
+ blocks=[{m:1,sens:sc.sens,fl:[],mi:[],tr:null,bag:[]}];bi=0;si=0;fi=0;cam={y:0,p:0};origin={y:0,p:0};$('scRes').style.display='none';
+ try{document.activeElement&&document.activeElement.blur()}catch(e){}phase='ready';readyAt=performance.now();runRaw=true;goFS();lock();
+}
+$('scStart').onclick=guarded($('scStart'),startScore);$('scAgain').onclick=()=>{stage.scrollIntoView({behavior:'smooth',block:'center'});startScore()};
+function partScore(arr,base,zero){
+ const n=arr.length;if(!n)return{pts:0,n:0};
+ const per=arr.map(f=>{const sp=f.hit?Math.max(0,Math.min(1,(zero-f.mt)/(zero-base))):0;return Math.max(0,(0.7*sp+(f.cls==='on'?0.3:0))*100-10*f.miss)});
+ return{pts:mean(per),n,mt:med(arr.filter(f=>f.hit).map(f=>f.mt)),clean:arr.filter(f=>f.cls==='on').length/n*100,miss:arr.reduce((a,f)=>a+f.miss,0),to:arr.filter(f=>!f.hit).length}}
+let scRuns=store.get('scoreRuns',[]),lastRun=null;
+function scoreRun(){
+ const b=blocks[0],G=GAMES[runGame],w=SW[runGame]||SW.val;
+ const F=partScore(b.fl,300,1100),M=partScore(b.mi,200,900),T=b.tr?{pts:b.tr.on,on:b.tr.on,err:b.tr.err}:{pts:0,on:0,err:NaN};
+ const score=Math.round((w[0]*F.pts+w[1]*M.pts+w[2]*T.pts)*10);
+ const key=`${runGame}|${sc.dpi}|${b.sens.toFixed(G.dp+1)}|c2${fovDefault(runGame)?'':'|f'+(+fovVal(runGame).toFixed(1))}`;
+ const prev=scRuns.filter(r=>r.key===key),bestPrev=prev.length?Math.max(...prev.map(r=>r.score)):null;
+ const allG=scRuns.filter(r=>r.game===runGame),bestAll=allG.length?Math.max(...allG.map(r=>r.score)):null;
+ lastRun={cv:2,fov:fovVal(runGame),raw:runRaw,id:Date.now(),d:new Date().toLocaleDateString(),key,game:runGame,dpi:sc.dpi,sens:b.sens,mouse:sc.mouse,score,w,
+  F:{pts:F.pts,mt:F.mt,clean:F.clean,miss:F.miss,to:F.to},M:{pts:M.pts,mt:M.mt,clean:M.clean,miss:M.miss,to:M.to},T:{pts:T.pts,on:T.on,err:T.err},bestPrev,bestAll};
+ scRuns.push(lastRun);scRuns=scRuns.slice(-300);store.set('scoreRuns',scRuns);
+ $('lbGame').value=runGame;renderScore();renderLb();
+}
+function renderScore(){
+ const r=lastRun;if(!r)return;const G=GAMES[r.game];
+ $('scRes').style.display='';
+ $('scScore').textContent=r.score;
+ $('scMeta').textContent=`${fmt(r.sens,G.dp)}${G.u||''} ${G.n.split(' (')[0]} at ${r.dpi} DPI${r.fov&&!(FOVS[r.game]||{}).fixed?' · FOV '+(+(+r.fov).toFixed(1)):''} · ${cm360(G.yaw,r.sens,r.dpi).toFixed(1)} cm/360${r.mouse?' · '+r.mouse:''}`;
+ const sameKey=scRuns.filter(x=>x.key===r.key),avg=Math.round(mean(sameKey.map(x=>x.score)));
+ let note=r.bestAll==null?'Your first scored run for this game.':r.score>r.bestAll?`New top score for ${G.n.split(' (')[0]}, beating ${r.bestAll}.`:r.bestPrev!=null&&r.score>r.bestPrev?`Personal best at this sens, up from ${r.bestPrev}.`:'';
+ note+=sameKey.length>1?` Average at this sens: ${avg} over ${sameKey.length} runs.`:' Play at least 3 runs at each sens before comparing.';
+ if(r.raw===false)note+=' Raw mouse input was off for this run, so mouse acceleration may have affected the score. Use Chrome or Edge for fair comparisons.';else if(r.raw===null)note+=' This browser couldn\'t confirm raw mouse input, so compare scores from the same browser only.';
+ $('scNote').textContent=note.trim();
+ const part=(n,p,w,detail)=>`<div class="part"><span>${n} <span class="tiny">(${Math.round(w*100)}%)</span></span><div class="tr"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></div><b class="num" style="text-align:right">${Math.round(p)}</b></div><div class="tiny" style="margin-left:calc(9.5em + 10px)">${detail}</div>`;
+ $('scParts').innerHTML=part('Flicks',r.F.pts,r.w[0],`${isFinite(r.F.mt)?Math.round(r.F.mt)+' ms median to hit · ':''}${Math.round(r.F.clean)}% clean first flicks · ${r.F.miss} missed clicks${r.F.to?' · '+r.F.to+' timed out':''}`)
+  +part('Micro-adjust',r.M.pts,r.w[1],`${isFinite(r.M.mt)?Math.round(r.M.mt)+' ms median to hit · ':''}${Math.round(r.M.clean)}% clean first moves · ${r.M.miss} missed clicks${r.M.to?' · '+r.M.to+' timed out':''}`)
+  +part('Tracking',r.T.pts,r.w[2],`${Math.round(r.T.on)}% of the time on target${isFinite(r.T.err)?' · '+r.T.err.toFixed(1)+'° average distance':''}`)
+  +`<p class="tiny" style="margin:12px 0 0">Each part is scored out of 100, then weighted for ${G.n.split(' (')[0]} and multiplied by 10, so the total is out of 1000. Flick and micro points come from speed (70%) and landing the first movement inside the target (30%), minus 10 per missed click. Tracking points are the share of time on target.</p>`;
+}
+function renderLb(){
+ const g=$('lbGame').value,G=GAMES[g],runs=scRuns.filter(r=>r.game===g),groups={};
+ for(const r of runs)(groups[r.key]=groups[r.key]||[]).push(r);
+ const rows=Object.values(groups).map(a=>{const s=a.map(r=>r.score);const kp=a[0].key.split('|');return{old:!kp.includes('c2'),fov:(kp.find(x=>x[0]==='f')||'').slice(1),key:a[0].key,sens:a[0].sens,dpi:a[0].dpi,n:a.length,avg:mean(s),best:Math.max(...s),spread:a.length>1?Math.max(...s)-Math.min(...s):null,
+  F:mean(a.map(r=>r.F.pts)),M:mean(a.map(r=>r.M.pts)),T:mean(a.map(r=>r.T.pts))}}).sort((a,b)=>b.avg-a.avg);
+ if(!rows.length){$('lbBars').innerHTML='';$('lb').innerHTML=`<tr><td colspan="9" class="mute">No scored runs for ${esc(G.n)} yet.</td></tr>`;}
+ else{
+  const mx=Math.max(...rows.map(r=>r.best),1),lead=rows.find(r=>r.n>=3);
+  $('lbBars').innerHTML=rows.slice(0,8).map((r,i)=>`<div class="lbrow${i===0?' lead':''}"><span class="num" style="font-weight:600">${fmt(r.sens,G.dp)}${G.u||''}${new Set(rows.map(x=>x.dpi)).size>1?` <span class="tiny">@${esc(r.dpi)}</span>`:''}</span><div class="tr"><i style="width:${r.avg/mx*100}%"></i></div><span class="num" style="text-align:right;font-weight:600">${Math.round(r.avg)}</span></div>`).join('')
+   +`<p class="tiny" style="margin-top:6px">${lead?`Best average with 3 or more runs: ${fmt(lead.sens,G.dp)}${G.u||''} (${Math.round(lead.avg)}).`:'Play 3 or more runs at a sens to give it a reliable average.'}${rows.length>1&&rows[0].n>=3&&rows[1].n>=3&&rows[0].avg-rows[1].avg<(Math.max(rows[0].spread||0,rows[1].spread||0))/2?' The top two are close enough that the gap could be normal run-to-run variation.':''}</p>`;
+  $('lb').innerHTML=rows.map((r,i)=>`<tr><td><b class="num">${fmt(r.sens,G.dp)}${G.u||''}</b>${i===0?' <span class="tiny">top</span>':''}${r.fov?` <span class="tiny">FOV ${esc(r.fov)}</span>`:''}${r.old?' <span class="tiny">(old course, before v1.5)</span>':''}</td><td class="n">${esc(r.dpi)}</td><td class="n">${cm360(G.yaw,r.sens,r.dpi).toFixed(1)}</td><td class="n">${r.n}</td><td class="n">${Math.round(r.avg)}</td><td class="n">${r.best}</td><td class="n">${r.spread==null?'–':'±'+Math.round(r.spread/2)}</td><td class="n" style="font-size:15px">${Math.round(r.F)} / ${Math.round(r.M)} / ${Math.round(r.T)}</td><td class="n"><button data-sc="${esc(r.key)}">Play</button></td></tr>`).join('')}
+ const rec=scRuns.slice().reverse().filter(r=>r.game===g).slice(0,15);
+ $('scHist').innerHTML=rec.length?rec.map(r=>`<tr><td>${esc(r.d)}</td><td class="num">${fmt(r.sens,G.dp)}${G.u||''} <span class="tiny">@${esc(r.dpi)}</span></td><td>${esc(r.mouse||'')}</td><td class="n">${r.score}</td><td class="n">${Math.round(r.F.pts)}</td><td class="n">${Math.round(r.M.pts)}</td><td class="n">${Math.round(r.T.pts)}</td><td class="n"><button data-delrun="${r.id}" aria-label="Delete run">✕</button></td></tr>`).join('')
+  :`<tr><td colspan="8" class="mute">No runs yet.</td></tr>`;
+}
+$('lbGame').onchange=renderLb;
+$('lb').onclick=e=>{const b=e.target.closest('button[data-sc]');if(!b)return;const [g,d,s]=b.dataset.sc.split('|'),ff=b.dataset.sc.split('|').find(x=>x[0]==='f');if(ff)setFov(g,+ff.slice(1));
+ sc.game=g;sc.dpi=+d;sc.sens=+s;$('scGame').value=g;$('scDpi').value=d;$('scSens').value=+(+s).toFixed(GAMES[g].dp);store.set('scorerCfg',sc);readSc();fovUI(g,$('scFov'),'scFovNote');stage.scrollIntoView({behavior:'smooth',block:'center'});startScore()};
+$('scHist').onclick=e=>{const b=e.target.closest('button[data-delrun]');if(!b)return;
+ if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Delete?';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='✕'}},3000);return}
+ scRuns=scRuns.filter(r=>String(r.id)!==b.dataset.delrun);store.set('scoreRuns',scRuns);renderLb()};
+$('toScore').onclick=()=>{if(!result)return;const G=result.G;sc.game=result.gid;sc.dpi=result.dpi;sc.sens=+result.rec.toFixed(G.dp);if(result.mouse)sc.mouse=result.mouse;
+ $('scGame').value=sc.game;$('scDpi').value=sc.dpi;$('scSens').value=sc.sens;$('scMouse').value=sc.mouse;store.set('scorerCfg',sc);readSc();$('lbGame').value=sc.game;renderLb();location.hash='#scorer';window.scrollTo({top:0,behavior:'smooth'})};
+readSc();renderLb();route();
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if(location.protocol==='file:'){const l=document.querySelector('a.logo');if(l)l.removeAttribute('href')}
+
+// --- polish: welcome, touch, quit, pointer lock errors, copy, backup ---
+try{if(!localStorage.getItem('slWelcome'))$('welcome').hidden=false}catch(e){$('welcome').hidden=false}
+$('welcomeX').onclick=()=>{$('welcome').hidden=true;try{localStorage.setItem('slWelcome','1')}catch(e){}};
+if(window.matchMedia&&matchMedia('(pointer: coarse)').matches&&!matchMedia('(any-pointer: fine)').matches)$('touchWarn').hidden=false;
+document.addEventListener('pointerlockerror',()=>{$('status').textContent='Your browser blocked mouse capture. Click inside the range again; if it keeps failing, open SensDial in its own browser tab.'});
+$('quit').onclick=()=>{phase='idle';tg=null;blocks=[];bi=0;si=0;fi=0;pausedAt=0;try{document.exitPointerLock()}catch(e){}exitFS()};
+setInterval(()=>{$('quit').hidden=!(phase==='play'||phase==='ready'||phase==='paused')},250);
+const SITE='https://officialgbnbhg.github.io/SensDial/',VER='1.9',KOFI='https://ko-fi.com/officialgb';
+// ---- share cards
+async function cardPNG(o){
+ try{await Promise.all([document.fonts.load('700 120px "Chakra Petch"'),document.fonts.load('600 30px "Chakra Petch"'),document.fonts.load('500 26px Inter')])}catch(e){}
+ const W=1200,H=630,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#121316';x.fillRect(0,0,W,H);
+ x.strokeStyle='#1d2025';x.lineWidth=1;for(let i=0;i<W;i+=40){x.beginPath();x.moveTo(i+.5,0);x.lineTo(i+.5,H);x.stroke()}for(let j=0;j<H;j+=40){x.beginPath();x.moveTo(0,j+.5);x.lineTo(W,j+.5);x.stroke()}
+ x.fillStyle='#ff4655';x.fillRect(0,0,10,H);
+ // logo
+ x.lineWidth=4;x.strokeStyle='#ff4655';x.beginPath();x.arc(92,78,20,0,7);x.stroke();x.strokeStyle='#f1f1ee';x.beginPath();x.moveTo(92,52);x.lineTo(92,66);x.moveTo(92,90);x.lineTo(92,104);x.moveTo(66,78);x.lineTo(80,78);x.moveTo(104,78);x.lineTo(118,78);x.stroke();
+ x.fillStyle='#f1f1ee';x.font='700 34px "Chakra Petch",sans-serif';x.textBaseline='middle';x.fillText('SensDial',134,80);
+ x.fillStyle='#a3a7ad';x.font='500 26px Inter,sans-serif';x.textAlign='right';x.fillText(o.kicker,W-64,80);x.textAlign='left';
+ x.textBaseline='alphabetic';x.fillStyle='#a3a7ad';x.font='500 28px Inter,sans-serif';x.fillText(o.label,64,190);
+ x.fillStyle='#ff4655';x.font='700 150px "Chakra Petch",sans-serif';x.fillText(o.big,58,330);
+ const bw=x.measureText(o.big).width;if(o.unit){x.fillStyle='#f1f1ee';x.font='600 40px "Chakra Petch",sans-serif';x.fillText(o.unit,70+bw,330)}
+ x.fillStyle='#f1f1ee';x.font='600 32px "Chakra Petch",sans-serif';x.fillText(o.line1,64,392);
+ x.fillStyle='#a3a7ad';x.font='500 24px Inter,sans-serif';x.fillText(o.line2,64,434);
+ if(o.rows&&o.rows.length){const x0=760,y0=170,rh=52;x.fillStyle='#1c1f24';x.strokeStyle='#2c2f35';x.lineWidth=2;
+  const bh=rh*o.rows.length+54;x.beginPath();x.roundRect?x.roundRect(x0-28,y0-46,W-x0-36,bh,18):x.rect(x0-28,y0-46,W-x0-36,bh);x.fill();x.stroke();
+  x.fillStyle='#8fb3c9';x.font='600 20px Inter,sans-serif';x.fillText(o.rowsTitle,x0,y0-10);
+  o.rows.forEach(([a,b],i)=>{const y=y0+28+i*rh;x.fillStyle='#cfd2d6';x.font='500 24px Inter,sans-serif';x.fillText(a,x0,y);x.textAlign='right';x.fillStyle='#f1f1ee';x.font='600 28px "Chakra Petch",sans-serif';x.fillText(b,W-90,y);x.textAlign='left'})}
+ x.fillStyle='#2c2f35';x.fillRect(64,H-92,W-128,2);
+ x.fillStyle='#a3a7ad';x.font='500 24px Inter,sans-serif';x.fillText(o.foot||'Find yours free',64,H-48);
+ x.textAlign='right';x.fillStyle='#f1f1ee';x.font='600 24px Inter,sans-serif';x.fillText(SITE.replace('https://','').replace(/\/$/,''),W-64,H-48);x.textAlign='left';
+ return await new Promise(r=>c.toBlob(r,'image/png'))}
+async function shareCard(o,text,msgEl,fname){
+ msgEl.textContent='Making your card…';
+ let blob;try{blob=await cardPNG(o)}catch(e){blob=null}
+ if(!blob){copyText(text,msgEl,'Copied the text with the link. Paste it anywhere.');return}
+ const file=new File([blob],fname,{type:'image/png'});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text,title:'SensDial'});msgEl.textContent='Shared.';return}}catch(e){if(e&&e.name==='AbortError'){msgEl.textContent='';return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+ try{await navigator.clipboard.writeText(text);msgEl.textContent='Image saved to your downloads, and the text with the link is copied. Post the image anywhere.'}catch(e){msgEl.textContent='Image saved to your downloads. Post it anywhere.'}}
+const others=(gid,v)=>{const G=GAMES[gid];return Object.entries(GAMES).filter(([k])=>k!==gid).slice(0,5).map(([k,g])=>[g.n.split(' (')[0],fmt(v*G.yaw/g.yaw,g.dp)+(g.u||'')])};
+function resCard(r,extra){const G=r.G||GAMES[r.gid],gn=G.n.split(' (')[0];
+ return{kicker:'Sens finder',label:`${extra||'My'} ${gn} sens`,big:fmt(r.rec,G.dp),unit:G.u||'',line1:r.lo!=null?`Likely range ${fmt(r.lo,G.dp)} – ${fmt(r.hi,G.dp)}${G.u||''}`:`Confidence: ${r.conf}`,
+  line2:`${r.dpi} DPI · ${cm360(G.yaw,r.rec,r.dpi).toFixed(1)} cm/360${r.lo!=null?' · '+r.conf+' confidence':''}`,rowsTitle:'SAME FEEL IN OTHER GAMES',rows:others(r.gid,r.rec)}}
+// ---- feedback link
+function feedbackURL(ctx){const ua=navigator.userAgent,br=/Edg\//.test(ua)?'Edge':/OPR\//.test(ua)?'Opera':/Chrome\//.test(ua)?'Chrome':/Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'Other';
+ const os=/Windows/.test(ua)?'Windows':/Mac OS/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'Other';
+ const g=(typeof runGame!=='undefined'&&phase!=='idle')?runGame:cfg.game,G=GAMES[g]||GAMES.val;
+ const body=`**What happened, or what's your idea?**\n\n\n**Steps to see it (for bugs):**\n\n\n---\nSensDial v${VER} · ${br} on ${os} · raw input: ${rawIn===true?'yes':rawIn===false?'no':'unknown'} · ${G.n} · FOV ${+(+fovVal(g)).toFixed(1)}${ctx?' · '+ctx:''}`;
+ return `https://github.com/officialgbnbhg/SensDial/issues/new?title=${encodeURIComponent('Feedback: ')}&body=${encodeURIComponent(body)}`}
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-fb]');if(a)a.href=feedbackURL(a.dataset.fb)},true);
+if(KOFI)for(const el of document.querySelectorAll('[data-kofi]')){el.href=KOFI;el.hidden=false}
+// ---- simple vs detailed results
+function setDet(on){document.body.classList.toggle('det',on);$('detTog').textContent=on?'Hide full breakdown':'Show full breakdown';$('detTog').setAttribute('aria-expanded',on);$('details').hidden=!on;store.set('showDet',on)}
+$('detTog').onclick=()=>setDet(!document.body.classList.contains('det'));setDet(store.get('showDet',false));
+$('shareRes').onclick=()=>{if(!result)return;const G=result.G,gn=G.n.split(' (')[0];
+ shareCard(resCard(result),`My ${gn} sens from SensDial: ${fmt(result.rec,G.dp)}${G.u||''}${result.lo!=null?` (likely ${fmt(result.lo,G.dp)}–${fmt(result.hi,G.dp)})`:''} at ${result.dpi} DPI. Find yours: ${SITE}`,$('saveMsg'),`sensdial-${result.gid}-${fmt(result.rec,G.dp)}.png`)};
+$('shareScore').onclick=()=>{if(!lastRun)return;const r=lastRun,G=GAMES[r.game],gn=G.n.split(' (')[0];
+ shareCard({kicker:'Sens scorer',label:`${gn} at ${fmt(r.sens,G.dp)}${G.u||''} sens`,big:String(r.score),unit:'/1000',line1:`Flicks ${Math.round(r.F.pts)} · Micro ${Math.round(r.M.pts)} · Tracking ${Math.round(r.T.pts)}`,line2:`${r.dpi} DPI · ${cm360(G.yaw,r.sens,r.dpi).toFixed(1)} cm/360 · same course every run`,foot:'Can you beat it?'},
+  `I scored ${r.score}/1000 in SensDial at ${fmt(r.sens,G.dp)}${G.u||''} ${gn} sens. Try to beat it: ${SITE}`,$('copyScMsg'),`sensdial-score-${r.score}.png`)};
+function copyText(t,msgEl,ok){try{navigator.clipboard.writeText(t).then(()=>{msgEl.textContent=ok},()=>{msgEl.textContent=t})}catch(e){msgEl.textContent=t}}
+$('copyRes').onclick=()=>{if(!result)return;const G=result.G,d=result.dpi;
+ const lines=[`My ${G.n.split(' (')[0]} sens from SensDial: ${fmt(result.rec,G.dp)}${G.u||''} at ${d} DPI (${cm360(G.yaw,result.rec,d).toFixed(1)} cm/360)${result.lo!=null?`, likely range ${fmt(result.lo,G.dp)}–${fmt(result.hi,G.dp)}${G.u||''}`:''}, confidence ${result.conf}.`,
+  'Same feel elsewhere: '+Object.entries(GAMES).filter(([k])=>k!==result.gid).map(([k,g])=>`${g.n.split(' (')[0]} ${fmt(result.rec*G.yaw/g.yaw,g.dp)}${g.u||''}`).join(', ')+'.'];
+ copyText(lines.join('\n')+'\nFind yours: '+SITE,$('saveMsg'),'Result copied. Paste it anywhere.')};
+$('copyScore').onclick=()=>{if(!lastRun)return;const G=GAMES[lastRun.game];
+ copyText(`I scored ${lastRun.score}/1000 in SensDial at ${fmt(lastRun.sens,G.dp)}${G.u||''} ${G.n.split(' (')[0]} sens (${lastRun.dpi} DPI, ${cm360(G.yaw,lastRun.sens,lastRun.dpi).toFixed(1)} cm/360). Flicks ${Math.round(lastRun.F.pts)}, micro ${Math.round(lastRun.M.pts)}, tracking ${Math.round(lastRun.T.pts)}. Try to beat it: ${SITE}`,$('copyScMsg'),'Score copied. Paste it anywhere.')};
+const BK=['flickCfg','flickRuns','scorerCfg','scoreRuns'];
+$('bkOut').onclick=()=>{const o={app:'sensdial',v:1};for(const k of BK)o[k]=store.get(k,null);$('bkText').value=JSON.stringify(o);$('bkMsg').textContent='Backup created. Press Copy, then paste it into SensDial on the other computer.'};
+$('bkCopy').onclick=()=>{const t=$('bkText').value;if(!t){$('bkMsg').textContent='Press Create backup first.';return}copyText(t,$('bkMsg'),'Copied.')};
+$('bkIn').onclick=()=>{let o;try{o=JSON.parse($('bkText').value)}catch(e){$('bkMsg').textContent='That text isn\'t a SensDial backup.';return}
+ if(!o||!['sensdial','truesens','sens-lab'].includes(o.app)){$('bkMsg').textContent='That text isn\'t a SensDial backup.';return}
+ if($('bkIn').dataset.sure!=='1'){$('bkIn').dataset.sure='1';$('bkIn').textContent='Replace my data? Click again';setTimeout(()=>{$('bkIn').dataset.sure='';$('bkIn').textContent='Restore from box'},4000);return}
+ for(const k of BK)if(o[k]!=null)store.set(k,o[k]);$('bkMsg').textContent='Restored. Reloading…';setTimeout(()=>location.reload(),600)};
+
+}
+</script>
+</body>
+</html>

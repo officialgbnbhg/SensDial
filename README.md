@@ -1,1 +1,23 @@
 # SensDial
+
+Find and compare your mouse sensitivity for Valorant, CS2, Call of Duty, Fortnite, Apex Legends, Overwatch 2, Marvel Rivals, Rainbow Six Siege, The Finals, Deadlock and Rust.
+
+_Formerly Sens Lab (and briefly TrueSens). Renamed because other sensitivity tools already use those names._
+
+**Play it here:** https://officialgbnbhg.github.io/SensDial/
+
+- **Sens finder:** five blind sets of flicks, micro-adjusts and tracking that recommend a sens for your game.
+- **Sens scorer:** a 90-second scored run to compare sens values head to head.
+- Works in Chrome or Edge on a computer with a mouse. Install it as an app from the site, or download the single-file version to play offline.
+
+Everything runs in your browser. No accounts, nothing uploaded.
+
+**What's new:** see the [patch notes](https://officialgbnbhg.github.io/SensDial/patch-notes.html) or [CHANGELOG.md](CHANGELOG.md).
+
+## Files
+- `index.html`: landing page
+- `app.html`: the app (also the offline download)
+- `patch-notes.html`, `CHANGELOG.md`: patch notes for every update
+- `manifest.webmanifest`, `sw.js`, `icon.svg`: make it installable and offline-capable
+
+If you change `app.html` or `index.html`, bump `CACHE` in `sw.js` (for example `sensdial-v11`) so installed copies update.

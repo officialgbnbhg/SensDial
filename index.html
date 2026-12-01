@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SensDial · Find your perfect mouse sensitivity</title>
+<meta name="description" content="Free sensitivity finder and scorer for Valorant, CS2, Call of Duty, Fortnite, Apex Legends, Overwatch 2, Marvel Rivals, Rainbow Six Siege, The Finals, Deadlock and Rust. Play in your browser, install it, or download it.">
+<meta property="og:title" content="SensDial · Find your perfect mouse sensitivity">
+<meta property="og:description" content="A blind flick, micro-adjust and tracking test that finds your sens, then a scorer to compare sens values head to head.">
+<meta name="theme-color" content="#121316">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: confident gaming tool, plain speech, no hype.
+IDEA: the page is the range: dark wall, red target, crosshair at the centre of every section.
+PICTURE: the real app on a monitor, with a result chip floating on it.
+COLOUR and TYPE: ink #121316 field, white, hot red #ff4655 accent, steel #8fb3c9 for data; Chakra Petch display, Inter body.
+LAYOUT: nav, hero title + actions over a full-width monitor, converter band, two tools, steps, download, FAQ, footer.
+*/
+:root{color-scheme:dark;--bg:#121316;--bg2:#17191d;--panel:#1c1f24;--line:#2c2f35;--ink:#f1f1ee;--mute:#a3a7ad;--red:#ff4655;--steel:#8fb3c9}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(5vw,16px)}
+h1,h2,h3,.num{font-family:"Chakra Petch",Inter,sans-serif}
+h1{font-size:clamp(38px,6vw,64px);line-height:1.03;margin:0 0 16px;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 12px;text-wrap:balance}
+h3{font-size:20px;line-height:1.2;margin:0 0 6px}
+p{margin:0 0 12px;max-width:66ch}
+.mute{color:var(--mute)}
+nav{position:sticky;top:0;z-index:5;background:rgba(18,19,22,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+.logo{display:inline-flex;gap:10px;align-items:center;font:700 22px "Chakra Petch",sans-serif;text-decoration:none}
+.links{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.links a{text-decoration:none;color:var(--mute);padding:10px 12px;border-radius:8px;font-weight:500}
+.links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;font:600 16px Inter,sans-serif;text-decoration:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.links .btn{min-height:44px;padding:0 16px;color:#fff}
+@media(max-width:700px){.links a:not(.btn){display:none}}
+.hero{padding:clamp(40px,7vw,88px) 0 0;text-align:center}
+.hero p{margin-inline:auto;font-size:18px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:26px 0 10px}
+.meta{font-size:14px;color:var(--mute)}
+.monitor{position:relative;max-width:1100px;margin:44px auto 0;padding:14px 14px 0;background:#0b0c0e;border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -30px 80px rgba(255,70,85,.08)}
+.monitor canvas{display:block;width:100%;aspect-ratio:16/9;border-radius:8px 8px 0 0;background:#17191d}
+.chip{position:absolute;right:clamp(14px,5%,56px);bottom:clamp(18px,8%,70px);background:rgba(28,31,36,.94);border:1px solid #3a3d44;border-left:4px solid var(--red);border-radius:12px;padding:12px 16px;text-align:left;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.chip .num{font-size:clamp(26px,4vw,40px);font-weight:700;color:var(--red);line-height:1}
+.chip small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+@media(max-width:560px){.chip{position:static;margin:12px 0 14px}}
+.band{padding:clamp(56px,8vw,104px) 0}
+.alt{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.conv{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+input,select{width:100%;height:48px;font:16px Inter,sans-serif;padding:0 12px;border-radius:8px;border:1px solid #3a3d44;background:#24262b;color:var(--ink)}
+.out{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px 20px}
+.out .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.out .row:last-child{border-bottom:0}
+.out .num{font-size:24px;font-weight:600;white-space:nowrap}
+.out .cm{font-size:14px;color:var(--mute);text-align:center;padding:12px 0 4px}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:32px}
+.tool{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.tool .txt{padding:24px 24px 8px}
+.tool .shot{margin-top:auto}
+.tool .shot{-webkit-mask-image:none;mask-image:none;max-height:none;padding:0 24px 24px}
+.mock{background:#f6f6f4;color:#121316;border-radius:12px;padding:16px;font-size:14px}
+.mock .small{color:#5c6068;font-size:12px}
+.mk-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.mk-big{font-size:40px;font-weight:700;color:#ff4655;line-height:1;margin:2px 0}
+.mk-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.mk-pills span{font-size:11px;border:1px solid #dcdde0;border-radius:999px;padding:2px 8px;color:#5c6068}.mk-pills b{color:#121316}
+.mk-t{width:100%;border-collapse:collapse}.mk-t td,.mk-t th{padding:6px 4px;border-bottom:1px solid #e3e4e6;text-align:left;font-size:13px}.mk-t td:not(:first-child),.mk-t th:not(:first-child){text-align:right;font-family:"Chakra Petch",sans-serif;font-weight:600}.mk-t th{font-weight:500;color:#5c6068;font-family:Inter,sans-serif!important;font-size:12px}
+.mk-sc{margin-top:12px}
+.mk-bar{display:grid;grid-template-columns:3.5em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:8px 0;font-weight:600}.mk-bar i{height:12px;border-radius:6px;background:#e3e4e6;overflow:hidden}.mk-bar b{display:block;height:100%;background:#3a5568}.mk-bar.lead b{background:#ff4655}.mk-bar span:last-child{text-align:right}
+.mk-note{margin:10px 0 0;font-size:11px;color:#5c6068;text-align:right}
+.tag{display:inline-block;font-size:13px;color:var(--steel);border:1px solid #33414b;border-radius:999px;padding:2px 10px;margin-bottom:12px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:28px;counter-reset:s}
+.steps div{border-top:2px solid var(--red);padding-top:16px}
+.steps div::before{counter-increment:s;content:counter(s);font:700 44px "Chakra Petch",sans-serif;color:var(--red);display:block;line-height:1;margin-bottom:8px}
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 32px;margin-top:28px}
+.feats div{padding-left:16px;border-left:2px solid #33414b}
+.dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.card .btn{margin-top:auto;align-self:flex-start}
+.card ol{margin:0;padding-left:20px;color:var(--mute)}
+.small{font-size:14px;color:var(--mute)}
+.faq details{border-bottom:1px solid var(--line);padding:16px 0}
+.faq summary{cursor:pointer;font-weight:600;font-size:17px;min-height:28px}
+.faq details p{margin:10px 0 0;color:var(--mute)}
+footer{border-top:1px solid var(--line);padding:32px 0;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:900px){.conv,.tools{grid-template-columns:minmax(0,1fr)}.steps,.feats,.dl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.form>div:first-child{grid-column:span 2}}
+</style>
+</head>
+<body>
+
+<nav>
+ <div class="wrap">
+  <a class="logo" href="./"><img src="icon.svg" width="30" height="30" alt="">SensDial</a>
+  <div class="links"><a href="#tools">Tools</a><a href="#how">How it works</a><a href="#download">Download</a><a href="#faq">FAQ</a><a href="patch-notes.html">Patch notes</a><a class="btn red" href="app.html">Play now</a></div>
+ </div>
+</nav>
+
+<header class="hero">
+ <div class="wrap">
+  <h1>Find your perfect sens.<br>Then prove it.</h1>
+  <p class="mute">SensDial runs you through flicks, micro-adjusts and tracking at hidden sensitivities, measures every movement, and tells you which sens you actually aim best with. Then score any sens head to head.</p>
+  <div class="cta">
+   <a class="btn red" href="app.html">Play in your browser</a>
+   <button class="btn" id="installBtn" hidden>Install the app</button>
+   <a class="btn" href="#download">Download</a>
+  </div>
+  <div class="meta">Free · No sign-up · 11 games: Valorant, CS2, Call of Duty, Fortnite, Apex Legends, Overwatch 2, Marvel Rivals, Rainbow Six Siege, The Finals, Deadlock and Rust</div>
+  <a class="meta" href="patch-notes.html" style="display:inline-block;margin-top:8px;color:var(--steel)">Now called SensDial: same app, new name and address →</a>
+  <div class="monitor">
+   <canvas id="demo" aria-label="Animated preview of the SensDial range: a crosshair flicking between targets on a gridded wall"></canvas>
+   <div class="chip"><span class="small">Example result</span><div class="num">0.190</div><small>Likely range 0.183 – 0.197</small><small>Valorant · 1600 DPI · 43.0 cm/360 · High confidence</small></div>
+  </div>
+ </div>
+</header>
+
+<section class="band alt" id="convert">
+ <div class="wrap conv">
+  <div>
+   <h2>One feel in every game</h2>
+   <p class="mute">Every game turns a different amount per bit of mouse movement. SensDial converts using cm/360, how far your mouse travels for a full turn, so your muscle memory carries over exactly. Try it with your own numbers.</p>
+   <div class="form">
+    <div><label for="cg">Your game</label><select id="cg"></select></div>
+    <div><label for="cs">Sens</label><input id="cs" type="number" step="0.001" min="0.001" value="0.35" inputmode="decimal"></div>
+    <div><label for="cd">Mouse DPI</label><input id="cd" type="number" step="50" min="100" value="800" inputmode="numeric"></div>
+   </div>
+  </div>
+  <div class="out" id="cout" aria-live="polite"></div>
+ </div>
+</section>
+
+<section class="band" id="tools">
+ <div class="wrap">
+  <h2>Two tools, one range</h2>
+  <p class="mute">Both use the same 3D range, your own crosshair, and raw mouse input when your browser supports it.</p>
+  <div class="tools">
+   <article class="tool">
+    <div class="txt"><span class="tag">Sens finder · about 5 minutes</span><h3>Get a recommendation</h3>
+     <p class="mute">Five sets at hidden sensitivities, each with flicks, micro-adjusts and tracking. It finds where you're fastest, where you stop overshooting and undershooting, and where you track best, then combines them, weighted for your game. You also get confidence ratings, a breakdown by direction, and a one-click Refine.</p></div>
+    <div class="shot"><div class="mock"><div class="mk-top"><div><span class="small">Estimated sens</span><div class="num mk-big">0.190</div><span class="small">Valorant · 1600 DPI · 43.0 cm/360</span><div class="mk-pills"><span>Flick consistency: <b>High</b></span><span>Skills agree: <b>Close</b></span></div></div>
+<table class="mk-t"><tr><td>CS2</td><td>0.605</td></tr><tr><td>Call of Duty</td><td>2.02</td></tr><tr><td>Fortnite</td><td>2.4%</td></tr><tr><td>Marvel Rivals</td><td>0.76</td></tr><tr><td>Rust</td><td>0.118</td></tr></table></div>
+<table class="mk-t mk-sc"><tr><th>Scenario</th><th>Points to</th><th>Weight</th></tr><tr><td>Flicks</td><td>0.192</td><td>50%</td></tr><tr><td>Micro-adjust</td><td>0.184</td><td>30%</td></tr><tr><td>Tracking</td><td>0.196</td><td>20%</td></tr></table><p class="mk-note">Example result</p></div></div>
+   </article>
+   <article class="tool">
+    <div class="txt"><span class="tag">Sens scorer · 90 seconds a run</span><h3>Compare sens values head to head</h3>
+     <p class="mute">Pick a sens and play a scored run on the same course every time. Scores out of 1000 build a leaderboard of your sensitivities, with averages, bests and run-to-run spread, so you can see whether 0.165 really beats 0.18.</p></div>
+    <div class="shot"><div class="mock"><span class="small">Leaderboard · Valorant</span>
+<div class="mk-bar lead"><span class="num">0.185</span><i><b style="width:94%"></b></i><span class="num">742</span></div>
+<div class="mk-bar"><span class="num">0.220</span><i><b style="width:88%"></b></i><span class="num">708</span></div>
+<div class="mk-bar"><span class="num">0.150</span><i><b style="width:84%"></b></i><span class="num">680</span></div>
+<table class="mk-t mk-sc"><tr><th>Sens</th><th>Runs</th><th>Average</th><th>Best</th></tr><tr><td>0.185</td><td>3</td><td>742</td><td>756</td></tr><tr><td>0.220</td><td>3</td><td>708</td><td>721</td></tr><tr><td>0.150</td><td>3</td><td>680</td><td>689</td></tr></table><p class="mk-note">Example leaderboard</p></div></div>
+   </article>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="how">
+ <div class="wrap">
+  <h2>How it works</h2>
+  <div class="steps">
+   <div><h3>Set up</h3><p class="mute">Pick your game and enter the sens and mouse DPI you play with now. Bring in your Valorant or CS2 crosshair, or build one.</p></div>
+   <div><h3>Play blind</h3><p class="mute">Go fullscreen and play the sets. The sens is hidden until the end, so what you expect can't sway the result.</p></div>
+   <div><h3>Lock it in</h3><p class="mute">Get your number with conversions for every game, refine around it, then confirm it in the scorer against nearby values.</p></div>
+  </div>
+  <div class="feats">
+   <div><h3>Measures, not guesses</h3><p class="mute">Each flick's first movement is tracked to see if you overshoot, undershoot or land on target.</p></div>
+   <div><h3>Three skills</h3><p class="mute">Flicks, micro-adjusts and tracking, weighted for how your game is played.</p></div>
+   <div><h3>Your crosshair</h3><p class="mute">Import and export Valorant codes and CS2 commands, or customize lines, dot, outline and circle.</p></div>
+   <div><h3>Mouse comparisons</h3><p class="mute">Save runs per mouse and compare speed, accuracy and how much each one curves off line.</p></div>
+   <div><h3>Works offline</h3><p class="mute">Install it or download it, and it runs without an internet connection.</p></div>
+   <div><h3>Private</h3><p class="mute">No accounts. Everything is stored in your own browser, with a backup you can move between computers.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="download">
+ <div class="wrap">
+  <h2>Play, install or download</h2>
+  <p class="mute">You need a computer with the mouse you game with. Chrome or Edge give the most accurate results because they read raw mouse input.</p>
+  <div class="dl">
+   <div class="card"><h3>Play in your browser</h3><p class="mute">Nothing to install. Open it and go.</p><a class="btn red" href="app.html">Play now</a></div>
+   <div class="card"><h3>Install the app</h3><p class="mute" id="installTxt">In Chrome or Edge, install SensDial as an app. It gets its own window and Start menu or Dock icon, and works offline.</p>
+    <ol id="installSteps"><li>Open <a href="app.html">the app</a>.</li><li>Click the install icon at the right of the address bar, or ⋮ → Cast, save and share → Install page as app.</li></ol>
+    <button class="btn red" id="installBtn2" hidden>Install now</button></div>
+   <div class="card"><h3>Download it</h3><p class="mute">A single file that runs from your computer. No installer and nothing to unzip.</p>
+    <a class="btn red" href="app.html" download="SensDial.html">Download SensDial.html (80 KB)</a>
+    <span class="small">Save it anywhere and double-click it to play, even offline.</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt faq" id="faq">
+ <div class="wrap">
+  <h2>Questions</h2>
+  <details><summary>Is it free?</summary><p>Yes. No ads, no account, no sign-up.</p></details>
+  <details><summary>Does it work on Mac and Linux?</summary><p>Yes, in any modern desktop browser. Chrome and Edge are best because they can read raw mouse input; in other browsers, turn off mouse acceleration in your system settings.</p></details>
+  <details><summary>Can I use it on a phone or controller?</summary><p>No. It measures real mouse movement, so it needs a computer and a mouse.</p></details>
+  <details><summary>How accurate is the recommendation?</summary><p>It's a strong starting point, not gospel. Warm up first, use fullscreen, and run it on two different days. If the results agree, you've found your range. Then use the scorer to compare nearby values.</p></details>
+  <details><summary>Where is my data stored?</summary><p>Only in your browser on your computer. Nothing is uploaded. Use "Your data → Create backup" in the app to move it to another computer.</p></details>
+  <details><summary>Which games are supported?</summary><p>Valorant, CS2, Call of Duty (Black Ops 6, MW3, Warzone), Fortnite, Apex Legends, Overwatch 2, Marvel Rivals, Rainbow Six Siege, The Finals, Deadlock and Rust. Conversions keep your cm/360 identical and are for hipfire. Rainbow Six Siege assumes the default sensitivity multiplier (0.02). Marvel Rivals and Rust use widely used conversions (Rust's is exact at its default 75 FOV); double-check them in game.</p></details>
+ </div>
+</section>
+
+<footer>
+ <div class="wrap"><span>SensDial v1.9 · <a href="patch-notes.html">Patch notes</a> · <a href="https://github.com/officialgbnbhg/SensDial/issues/new" target="_blank" rel="noopener">Send feedback</a> · <a href="https://ko-fi.com/officialgb" target="_blank" rel="noopener">Support on Ko-fi</a></span><span>Made for players who want the right number, not a guess.</span></div>
+</footer>
+
+<script>
+{
+const GAMES={val:{n:'Valorant',yaw:0.07,dp:3},cs2:{n:'CS2',yaw:0.022,dp:3},cod:{n:'Call of Duty',yaw:0.0066,dp:2},fn:{n:'Fortnite',yaw:0.005555,dp:1,u:'%'},apex:{n:'Apex Legends',yaw:0.022,dp:2},ow2:{n:'Overwatch 2',yaw:0.0066,dp:2},mr:{n:'Marvel Rivals',yaw:0.0175,dp:2},r6:{n:'Rainbow Six Siege',yaw:0.00572957795,dp:1},finals:{n:'The Finals',yaw:0.001,dp:1},dl:{n:'Deadlock',yaw:0.044,dp:3},rust:{n:'Rust',yaw:0.1125,dp:3}};
+const $=id=>document.getElementById(id);
+$('cg').innerHTML=Object.entries(GAMES).map(([k,g])=>`<option value="${k}">${g.n}</option>`).join('');
+function conv(){const g=GAMES[$('cg').value],s=parseFloat($('cs').value),d=parseFloat($('cd').value);
+ if(!(s>0&&d>0)){$('cout').innerHTML='<div class="cm">Enter a sens and DPI.</div>';return}
+ const cm=360/(g.yaw*s*d)*2.54;
+ $('cout').innerHTML=Object.values(GAMES).map(x=>{const v=s*g.yaw/x.yaw;return`<div class="row"><span>${x.n}</span><span class="num"${x===g?' style="color:var(--red)"':''}>${v.toFixed(x.dp)}${x.u||''}</span></div>`}).join('')+`<div class="cm">All of these are <b class="num">${cm.toFixed(1)} cm</b> per 360° at ${d} DPI</div>`}
+for(const id of ['cg','cs','cd'])$(id).addEventListener('input',conv);conv();
+
+const cv=$('demo'),cx=cv.getContext('2d');let W=0,H=0;
+const fit=()=>{const d=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)};
+new ResizeObserver(fit).observe(cv);fit();
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cam={y:0,p:0},tg={y:12,p:6},from={y:0,p:0},t0=performance.now(),dur=420,hold=380,phase=0,hits=0;
+const pick=()=>{const a=Math.random()*Math.PI*2,r=6+Math.random()*20;let y=cam.y+Math.cos(a)*r,p=cam.p+Math.sin(a)*r*.6;y=Math.max(-30,Math.min(30,y));p=Math.max(-14,Math.min(14,p));return{y,p}};
+const F=()=>W/2/Math.tan(51.5*Math.PI/180);
+const proj=(y,p)=>{const dy=(y-cam.y)*Math.PI/180,dp=(p-cam.p)*Math.PI/180;return[W/2+Math.tan(dy)*F(),H/2-Math.tan(dp)*F()]};
+function frame(now){
+ const e=now-t0;
+ if(phase===0){const k=Math.min(1,e/dur),s=k<1?1-Math.pow(1-k,3):1,ov=Math.sin(Math.min(1,k)*Math.PI)*0.06;cam.y=from.y+(tg.y-from.y)*(s+ov*(k<1?1:0));cam.p=from.p+(tg.p-from.p)*(s+ov*(k<1?1:0));if(k>=1){cam={...tg};phase=1;t0=now;hits++}}
+ else if(e>hold){from={...cam};tg=pick();phase=0;t0=now}
+ cx.fillStyle='#17191d';cx.fillRect(0,0,W,H);cx.strokeStyle='#23262c';cx.lineWidth=1;
+ for(let y=-60;y<=60;y+=5){const[a]=proj(y,0);if(a>-2&&a<W+2){cx.beginPath();cx.moveTo(a,0);cx.lineTo(a,H);cx.stroke()}}
+ for(let p=-30;p<=30;p+=5){const[,b]=proj(0,p);if(b>-2&&b<H+2){cx.beginPath();cx.moveTo(0,b);cx.lineTo(W,b);cx.stroke()}}
+ if(phase===0){const[a,b]=proj(tg.y,tg.p),r=Math.max(4,Math.tan(1.4*Math.PI/180)*F());const g=cx.createRadialGradient(a-r*.35,b-r*.35,r*.1,a,b,r);g.addColorStop(0,'#ff8a94');g.addColorStop(1,'#d8283a');cx.fillStyle=g;cx.beginPath();cx.arc(a,b,r,0,7);cx.fill()}
+ else{const k=Math.min(1,e/hold);cx.strokeStyle=`rgba(255,70,85,${1-k})`;cx.lineWidth=2;cx.beginPath();cx.arc(W/2,H/2,8+k*18,0,7);cx.stroke()}
+ const c=Math.round(W/2),m=Math.round(H/2);cx.fillStyle='#00ffff';cx.fillRect(c-1,m-7,2,5);cx.fillRect(c-1,m+2,2,5);cx.fillRect(c-7,m-1,5,2);cx.fillRect(c+2,m-1,5,2);
+ cx.fillStyle='#cfd2d6';cx.font='600 13px "Chakra Petch",sans-serif';cx.textAlign='left';cx.fillText(`Flicks · ${hits} hits`,14,22);
+ if(!rm)requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+
+let deferred=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').hidden=false;$('installBtn2').hidden=false});
+const install=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('installBtn').hidden=true;$('installBtn2').hidden=true};
+$('installBtn').onclick=install;$('installBtn2').onclick=install;
+window.addEventListener('appinstalled',()=>{$('installTxt').textContent='SensDial is installed. Open it from your Start menu, Dock or apps list.';$('installSteps').hidden=true});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

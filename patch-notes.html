@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patch notes · SensDial</title>
+<meta name="description" content="Every SensDial update: what changed, what was fixed, and what's new.">
+<meta name="theme-color" content="#121316">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#121316;--bg2:#17191d;--panel:#1c1f24;--line:#2c2f35;--ink:#f1f1ee;--mute:#a3a7ad;--red:#ff4655;--steel:#8fb3c9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:820px;margin:0 auto;padding:0 max(5vw,16px)}
+h1,h2,.num{font-family:"Chakra Petch",Inter,sans-serif}
+h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0 0 10px}
+h2{font-size:26px;line-height:1.15;margin:0}
+h3{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--steel);margin:18px 0 6px}
+p{margin:0 0 12px}
+.mute{color:var(--mute)}
+nav{position:sticky;top:0;z-index:5;background:rgba(18,19,22,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;max-width:1200px}
+.logo{display:inline-flex;gap:10px;align-items:center;font:700 22px "Chakra Petch",sans-serif;text-decoration:none}
+.links{display:flex;gap:4px;align-items:center}
+.links a{text-decoration:none;color:var(--mute);padding:10px 12px;border-radius:8px;font-weight:500}
+.links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;font:600 16px Inter,sans-serif;text-decoration:none;background:var(--red);color:#fff}
+.links .btn{color:#fff}
+a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header{padding:clamp(40px,7vw,72px) 0 8px}
+.rel{border-left:2px solid var(--line);padding:0 0 8px 24px;margin:36px 0 0 6px;position:relative}
+.rel::before{content:"";position:absolute;left:-7px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--steel)}
+.rel.latest::before{border-color:var(--red);background:var(--red)}
+.head{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.ver{font:700 15px "Chakra Petch",sans-serif;color:var(--red);border:1px solid #5a2229;border-radius:999px;padding:1px 10px}
+.date{color:var(--mute);font-size:14px}
+ul{margin:0;padding-left:20px}
+li{margin:6px 0}
+li b{font-weight:600}
+footer{border-top:1px solid var(--line);padding:32px 0;color:var(--mute);font-size:14px;margin-top:64px}
+@media(max-width:600px){.links a:not(.btn){display:none}}
+</style>
+</head>
+<body>
+<nav>
+ <div class="wrap">
+  <a class="logo" href="./"><img src="icon.svg" width="30" height="30" alt="">SensDial</a>
+  <div class="links"><a href="./">Home</a><a class="btn" href="app.html">Play now</a></div>
+ </div>
+</nav>
+
+<main class="wrap">
+<header>
+ <h1>Patch notes</h1>
+ <p class="mute">Every update to SensDial, newest first. The app updates itself; if you don't see a change yet, refresh the page.</p>
+</header>
+
+<section class="rel latest" id="v1-9">
+ <div class="head"><h2>Final name: SensDial</h2><span class="ver">v1.9</span><span class="date">December 1, 2026</span></div>
+ <ul>
+  <li><b>SensDial</b> is the new, and final, name. Shortly after renaming to TrueSens we found another mouse-sensitivity project that was already using that name, so we switched again, this time after checking GitHub, the web, Steam, itch.io and the app stores first.</li>
+  <li><b>New address:</b> <a href="https://officialgbnbhg.github.io/SensDial/">officialgbnbhg.github.io/SensDial</a>. Old Sens Lab and TrueSens links forward here automatically.</li>
+  <li><b>Your data comes with you.</b> Saved runs, scores, crosshairs and settings carry over on the same browser. If you installed an older version, open the new link and install SensDial from there.</li>
+ </ul>
+</section>
+
+<section class="rel" id="v1-8-1">
+ <div class="head"><h2>New address</h2><span class="ver">v1.8.1</span><span class="date">December 1, 2026</span></div>
+ <ul>
+  <li>TrueSens now lives at <a href="https://officialgbnbhg.github.io/TrueSens/">officialgbnbhg.github.io/TrueSens</a>. Old Sens Lab links forward here automatically.</li>
+  <li>Your saved runs, scores, crosshairs and settings come with you on the same browser. If you installed the app from the old link, open the new one and install TrueSens from there.</li>
+ </ul>
+</section>
+
+<section class="rel" id="v1-8">
+ <div class="head"><h2>Sens Lab is now TrueSens</h2><span class="ver">v1.8</span><span class="date">December 1, 2026</span></div>
+ <ul>
+  <li><b>New name.</b> Another sensitivity tool was already using the name Sens Lab, so we've renamed to TrueSens to keep things fair and avoid any confusion. Same app, same features, same free tool.</li>
+  <li><b>Same link, nothing to do.</b> Your saved runs, scores, crosshairs and settings are all still here. If you installed the app, it updates to the new name on its own.</li>
+ </ul>
+</section>
+
+<section class="rel" id="v1-7">
+ <div class="head"><h2>Five new games</h2><span class="ver">v1.7</span><span class="date">December 1, 2026</span></div>
+ <h3>New</h3>
+ <ul>
+  <li><b>Apex Legends, Overwatch 2, Rainbow Six Siege, The Finals and Deadlock</b> are now in the Sens Finder, the Sens Scorer, the converter and the leaderboard. That's 11 games in total.</li>
+  <li>Each new game has its own field of view (with Apex's 4:3-based FOV and the vertical FOVs in Siege and The Finals converted automatically), target sizes and skill weighting. Siege gets small, tight targets; Apex, Overwatch 2 and Deadlock get bigger targets with more tracking.</li>
+ </ul>
+ <h3>Good to know</h3>
+ <ul>
+  <li>Conversions are for hipfire. Rainbow Six Siege assumes the default sensitivity multiplier (0.02) and its slider only takes whole numbers, so round to the nearest one.</li>
+  <li>Deadlock's FOV is approximate, because Valve hasn't documented how its Camera FOV number is measured.</li>
+  <li>Share images now list five other games, so the card stays readable.</li>
+ </ul>
+</section>
+
+<section class="rel" id="v1-6-1">
+ <div class="head"><h2>Support SensDial</h2><span class="ver">v1.6.1</span><span class="date">December 1, 2026</span></div>
+ <ul>
+  <li>Added a <a href="https://ko-fi.com/officialgb" target="_blank" rel="noopener">Ko-fi link</a> to the results, the app footer and the homepage for anyone who wants to show a little extra love. SensDial stays free, always.</li>
+ </ul>
+</section>
+
+<section class="rel" id="v1-6">
+ <div class="head"><h2>Easier to read, easier to share</h2><span class="ver">v1.6</span><span class="date">December 1, 2026</span></div>
+ <h3>New</h3>
+ <ul>
+  <li><b>Simpler results.</b> Results now open with just your sens, its likely range and one clear next step, such as "play on it for a few days" or "refine to tighten the range". Charts, scenarios, overflicks and directions are one click away under Show full breakdown, and SensDial remembers which view you like.</li>
+  <li><b>Share images.</b> Press Share image on a result, a combined result or a score to get a clean card with your sens, range and conversions to every game, or your score out of 1000. On devices that support it, it opens your share menu; otherwise it saves the image and copies a short message with the link.</li>
+  <li><b>Send feedback</b> from the results and the footer. It opens a feedback form with your version, browser, raw input status, game and FOV already filled in, so bugs are easy to track down. (It uses GitHub, so you'll need a free account.)</li>
+ </ul>
+ <h3>Changed</h3>
+ <ul>
+  <li>Copied results and scores now include the link to SensDial.</li>
+ </ul>
+</section>
+
+<section class="rel" id="v1-5">
+ <div class="head"><h2>Feels like your game</h2><span class="ver">v1.5</span><span class="date">December 1, 2026</span></div>
+ <h3>New</h3>
+ <ul>
+  <li><b>Field of view per game.</b> The range is now drawn at your game's field of view, so targets look as far away as they do in game. Valorant and CS2 are fixed. Call of Duty, Fortnite and Marvel Rivals use the number from your settings, and Rust's vertical FOV is converted for you. SensDial remembers your FOV for each game, and the finder and scorer share it.</li>
+  <li><b>Game-specific targets.</b> Valorant and CS2 now use smaller targets and shorter flicks, like holding angles at head height. Fortnite and Marvel Rivals use bigger targets and wider turns, while Call of Duty and Rust sit in between.</li>
+ </ul>
+ <h3>Changed</h3>
+ <ul>
+  <li>The Sens Scorer course changed with the new targets, so scores from before v1.5 are labelled "old course" in the leaderboard and kept separate. Scores at a non-default FOV are also kept separate and labelled.</li>
+  <li>Targets now always appear inside your view, even at a narrow FOV like 80.</li>
+ </ul>
+</section>
+
+<section class="rel" id="v1-4">
+ <div class="head"><h2>Results you can trust</h2><span class="ver">v1.4</span><span class="date">December 1, 2026</span></div>
+ <h3>New</h3>
+ <ul>
+  <li><b>Sens ranges.</b> Results now show a likely range, for example "0.158 – 0.171", next to your best guess. The range is worked out from how much your own flicks varied, so a consistent player gets a tight range and a shaky session gets a wide one. Any sens inside the range will aim essentially the same, so tiny differences like 0.165 vs 0.167 are no longer worth worrying about.</li>
+  <li><b>Combine saved runs.</b> Tick two or more saved runs and press Combine to merge them into one estimate with a tighter range. Runs from other games or DPIs are converted automatically so the cm/360 stays the same. If your runs disagree, the range widens to show it, and you can refine around the combined number in one click.</li>
+  <li><b>Raw input check.</b> SensDial now checks whether your browser is giving it raw mouse input. If not, mouse acceleration can skew your results, so you'll see a warning on the range, on your results and on your score, with how to fix it (use Chrome or Edge, or turn off "Enhance pointer precision" in Windows).</li>
+  <li><b>Version number and patch notes</b> in the app footer, so you always know which version you're on.</li>
+ </ul>
+ <h3>Changed</h3>
+ <ul>
+  <li><b>Confidence is now based on the range.</b> High means your best sens is pinned down to within about ±5%, Medium within about ±12%, Low anything wider. That replaces the old cut-offs, which could flip between High and Low on nearly identical runs.</li>
+  <li>Saved runs show their range in the Confidence column. Copied results include the range.</li>
+ </ul>
+ <h3>Fixed</h3>
+ <ul>
+  <li>If your browser briefly refused to capture the mouse (for example, clicking back in right after pressing Esc), SensDial could quietly continue without raw input. It now waits for you to click again instead.</li>
+ </ul>
+</section>
+
+<section class="rel" id="v1-3">
+ <div class="head"><h2>Auto fullscreen</h2><span class="ver">v1.3</span><span class="date">November 30, 2026</span></div>
+ <ul>
+  <li>The range now goes fullscreen when you start a test or a scored run, and exits when you finish or quit.</li>
+ </ul>
+</section>
+
+<section class="rel" id="v1-2">
+ <div class="head"><h2>Bug fixes for runs</h2><span class="ver">v1.2</span><span class="date">November 30, 2026</span></div>
+ <ul>
+  <li>Fixed runs restarting when you pressed Space or Enter mid-test.</li>
+  <li>Fixed sets being skipped, run twice, or jumping back from set 2 to set 1.</li>
+  <li>Fixed a fast double-click skipping the start of a set.</li>
+  <li>Pausing and resuming is more reliable, and Quit fully resets the run.</li>
+  <li>The Sens Scorer course is now identical on every run, so scores are a fair comparison.</li>
+  <li>Starting a new run while one is active now asks you to confirm.</li>
+ </ul>
+</section>
+
+<section class="rel" id="v1-1">
+ <div class="head"><h2>Rust</h2><span class="ver">v1.1</span><span class="date">November 30, 2026</span></div>
+ <ul>
+  <li>Added Rust to the Sens Finder, the Sens Scorer and the converter.</li>
+ </ul>
+</section>
+
+<section class="rel" id="v1-0">
+ <div class="head"><h2>Launch</h2><span class="ver">v1.0</span><span class="date">November 30, 2026</span></div>
+ <ul>
+  <li>Sens Finder: a blind test of flicks, micro-adjusts and tracking at five hidden sensitivities that estimates the sens you aim best with.</li>
+  <li>Sens Scorer: score any sens out of 1000 on a fixed course and compare sens values on a leaderboard.</li>
+  <li>Valorant, CS2, Call of Duty, Fortnite and Marvel Rivals, with conversions between them.</li>
+  <li>Crosshair editor with Valorant code and CS2 command import and export.</li>
+  <li>Play in the browser, install it as an app, or download it.</li>
+ </ul>
+</section>
+</main>
+
+<footer><div class="wrap">SensDial · <a href="./">Home</a> · <a href="app.html">Play now</a></div></footer>
+</body>
+</html>
