@@ -7,7 +7,8 @@ _Formerly Sens Lab (and briefly TrueSens). Renamed because other sensitivity too
 **Play it here:** https://officialgbnbhg.github.io/SensDial/
 
 - **Sens finder:** five blind sets of flicks, micro-adjusts and tracking that recommend a sens for your game.
-- **Sens scorer:** a 90-second scored run to compare sens values head to head.
+- **Sens scorer:** a 90-second scored run to compare sens values head to head, with a progress chart over time.
+- **Practice:** an endless range at any sens to warm up or get used to a new sens, with live stats and a summary of each session.
 - Works in Chrome or Edge on a computer with a mouse. Install it as an app from the site, or download the single-file version to play offline.
 
 Everything runs in your browser. No accounts, nothing uploaded.
@@ -20,4 +21,4 @@ Everything runs in your browser. No accounts, nothing uploaded.
 - `patch-notes.html`, `CHANGELOG.md`: patch notes for every update
 - `manifest.webmanifest`, `sw.js`, `icon.svg`: make it installable and offline-capable
 
-If you change `app.html` or `index.html`, bump `CACHE` in `sw.js` (for example `sensdial-v11`) so installed copies update.
+If you change `app.html` or `index.html`, bump `CACHE` in `sw.js` (for example `sensdial-v12`) so installed copies update.

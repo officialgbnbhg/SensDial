@@ -86,7 +86,9 @@ body:not(.det) .detonly{display:none}
 footer{padding:28px max(5vw,16px);border-top:1px solid var(--line);color:var(--mute);font-size:13px}
 .tabs a{color:#cfd2d6;text-decoration:none;font:600 16px Inter,sans-serif;padding:10px 16px;border-radius:999px;border:1px solid #3a3d44;min-height:44px;display:inline-flex;align-items:center}
 .tabs a[aria-selected=true]{background:#ff4655;border-color:#ff4655;color:#fff}
-body[data-mode=scorer] .only-finder,body[data-mode=finder] .only-scorer{display:none!important}
+body:not([data-mode=finder]) .only-finder,body:not([data-mode=scorer]) .only-scorer,body:not([data-mode=practice]) .only-practice{display:none!important}
+.prs{display:grid;grid-template-columns:9em minmax(0,1fr);gap:4px 12px;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)}.prs:first-of-type{border-top:0;padding-top:0}.prs b{font-weight:600}
+.pgleg{display:flex;gap:6px 16px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--mute)}.pgleg span{display:inline-flex;align-items:center;gap:6px}.pgleg i{width:10px;height:10px;border-radius:50%;display:inline-block}.pgleg i.ln{width:18px;height:3px;border-radius:2px}
 .lbrow{display:grid;grid-template-columns:7em minmax(0,1fr) 4em;gap:10px;align-items:center;margin:6px 0}
 .lbrow .tr{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.lbrow .tr i{display:block;height:100%;background:var(--steel)}
 .lbrow.lead .tr i{background:var(--red)}
@@ -119,12 +121,13 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
    <div class="tabs" role="tablist">
     <a href="#finder" role="tab" id="tabF">Sens finder</a>
     <a href="#scorer" role="tab" id="tabS">Sens scorer</a>
+    <a href="#practice" role="tab" id="tabP">Practice</a>
     <a href="#help" id="tabH" class="ghost">How it works</a>
    </div>
   </div>
   <div id="welcome" class="welcome" hidden>
    <div><strong>Welcome to SensDial.</strong> Three steps to get going:
-    <ol><li>Pick your game and enter the sens and mouse DPI you play with now.</li><li>Use a computer with a mouse, press Fullscreen, and play on the pad you normally use.</li><li>Run the <b>Sens finder</b> (about 5 minutes) for a recommendation, then use the <b>Sens scorer</b> (90 seconds a run) to compare sens values head to head.</li></ol>
+    <ol><li>Pick your game and enter the sens and mouse DPI you play with now.</li><li>Use a computer with a mouse, press Fullscreen, and play on the pad you normally use.</li><li>Run the <b>Sens finder</b> (about 5 minutes) for a recommendation, then use the <b>Sens scorer</b> (90 seconds a run) to compare sens values head to head. <strong>Practice</strong> is there for warming up or getting used to a new sens.</li></ol>
     <span class="tiny">Everything you do is saved only in this browser. Nothing is uploaded.</span></div>
    <button class="dk" id="welcomeX" style="flex:none;white-space:nowrap">Got it</button>
   </div>
@@ -157,6 +160,21 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   </div>
   <p class="tiny" id="scFovNote" style="margin-top:8px"></p>
   </div>
+   <div class="only-practice">
+   <h1>Practice</h1>
+   <p class="mute">An endless range at any sens you pick. Warm up before a test, or get used to a new sens before you take it into your game. The sens isn't hidden and there's no score out of 1000: you get live stats while you play and a summary when you stop.</p>
+   <div class="set">
+    <div><label for="prGame">Game</label><select id="prGame"></select></div>
+    <div><label for="prSens">Sens</label><input id="prSens" type="number" step="0.001" min="0.001" inputmode="decimal"></div>
+    <div><label for="prDpi">Mouse DPI</label><input id="prDpi" type="number" step="50" min="100" inputmode="numeric"></div>
+    <div><label for="prFov">Field of view</label><input id="prFov" type="number" step="1" inputmode="decimal"></div>
+    <div><label for="prDrill">Drill</label><select id="prDrill"><option value="mix">Mixed</option><option value="flick">Flicks</option><option value="micro">Micro-adjust</option><option value="track">Tracking</option></select></div>
+    <div><label for="prLen">Length</label><select id="prLen"><option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option><option value="0">Until I stop</option></select></div>
+    <div><button class="primary" id="prStart" style="width:100%">Start practice</button></div>
+   </div>
+   <p class="tiny" style="margin-top:8px"><span id="prCm"></span> <span id="prFovNote"></span></p>
+   <p class="tiny" id="prRecWrap" hidden><button class="dk" id="prUseRec" style="min-height:36px;font-size:14px"></button></p>
+   </div>
   <div class="xh">
    <div style="position:sticky;top:12px"><canvas id="xhPrev" aria-label="Crosshair preview"></canvas><div class="tiny" style="margin-top:4px;text-align:center">Preview, 3× zoom</div></div>
    <div>
@@ -277,8 +295,35 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="row" style="margin:6px 0 4px"><label for="lbGame" style="margin:0;color:var(--mute)">Show</label><select id="lbGame" style="width:auto;background:var(--panel);color:var(--ink);border-color:var(--line)"></select></div>
   <div id="lbBars" style="margin-top:10px"></div>
   <table class="stack"><thead><tr><th>Sens</th><th class="n">DPI</th><th class="n">cm/360</th><th class="n">Runs</th><th class="n">Average</th><th class="n">Best</th><th class="n">Spread</th><th class="n">Flicks / Micro / Tracking</th><th></th></tr></thead><tbody id="lb"></tbody></table>
+  <h2 style="margin-top:32px">Progress</h2>
+  <p class="mute">Every scored run for this game, oldest on the left. Each sens has its own color, and the line is the average of your last 5 runs at any sens, so you can see whether your aim is trending up.</p>
+  <div class="card" id="pgWrap" hidden><div class="fig" style="min-height:280px"><svg id="pgChart" role="img" aria-label="Scored runs over time"></svg></div><div class="pgleg" id="pgLeg"></div></div>
+  <p id="pgNote" style="margin-top:10px"></p>
   <h2 style="margin-top:32px">Recent scored runs</h2>
   <table class="stack"><thead><tr><th>Date</th><th>Sens</th><th>Mouse</th><th class="n">Score</th><th class="n">Flicks</th><th class="n">Micro</th><th class="n">Tracking</th><th></th></tr></thead><tbody id="scHist"></tbody></table>
+ </div>
+</section>
+
+<section class="band only-practice" id="prRes" style="display:none">
+ <div class="wrap">
+  <div class="hero">
+   <div>
+    <span class="tiny" id="prLbl">Targets hit</span>
+    <div class="big num" id="prBig"></div>
+    <p class="mute" id="prMeta" style="margin-top:8px"></p>
+    <p id="prNote"></p>
+    <div class="row"><button class="primary" id="prAgain">Practice again</button><button id="prToScore">Score this sens</button></div>
+   </div>
+   <div class="card"><strong>Session breakdown</strong><div id="prParts" style="margin-top:8px"></div></div>
+  </div>
+ </div>
+</section>
+<section class="band only-practice" style="padding-top:0">
+ <div class="wrap">
+  <h2>Recent practice</h2>
+  <p class="mute">Your last practice sessions in this browser. Time to hit is the median from starting to move until the hit, counting flicks and micro-adjusts.</p>
+  <table class="stack"><thead><tr><th>Date</th><th>Game</th><th>Sens</th><th>Drill</th><th class="n">Time</th><th class="n">Hits</th><th class="n">Click accuracy</th><th class="n">Time to hit</th><th class="n">On target</th><th></th></tr></thead><tbody id="prHist"></tbody></table>
+  <div class="row" style="margin-top:10px"><button id="prClear">Clear practice history</button></div>
  </div>
 </section>
 
@@ -288,6 +333,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <p class="mute">SensDial turns your mouse movement into numbers. It knows how far each game turns per bit of mouse movement, so it can play any game's sens exactly and convert between games by keeping your cm/360 (how far you move the mouse for a full turn) the same.</p>
   <details open><summary>Sens finder: get a recommendation</summary><p>Five sets, each at a different sens hidden from you. Each set has flicks, small close micro-adjusts and a short tracking run. Afterwards it shows which sens you were fastest and most accurate on for each skill, and combines them, weighted for your game (Valorant and CS2 lean on flicks; Fortnite, CoD and Marvel Rivals lean on tracking; Rust balances all three). Use <b>Refine around this</b> to test smaller steps around the answer.</p></details>
   <details><summary>Sens scorer: compare sens values head to head</summary><p>Play one 90-second run at a sens you choose and get a score out of 1000. The course is the same every time, so different sens values can be compared fairly. Play at least 3 runs of each and alternate between them (A, B, A, B) so warm-up and tiredness don't favour one.</p></details>
+  <details><summary>Practice: warm up or get used to a new sens</summary><p>Pick a sens, a drill and a length. Mixed rotates through 10 flicks, 8 micro-adjusts and 12 seconds of tracking. Flicks, Micro-adjust and Tracking repeat one drill. Your sens is shown the whole time, and you get live stats in the corner. When the time runs out, or you press End session, you get a summary: targets hit, how many of your clicks hit, median time to hit, how often your first movement landed on the target, and time on target while tracking. Your last session at the same sens, drill and length is shown for comparison. Practice doesn't count towards the Sens scorer leaderboard, because its targets are random rather than the same course every time.</p></details>
   <details><summary>What do the confidence ratings mean?</summary><p><b>Flick consistency</b> checks whether the three things measured on your flicks (where they land, overflick vs underflick balance, and speed) point to the same sens. <b>Skills agree</b> checks whether flicks, micro-adjusts and tracking point to the same sens. If flicks are consistent but the skills disagree, your number is a fair compromise between skills rather than a noisy result. Overall confidence combines both.</p></details>
   <details><summary>Tips for an accurate result</summary><ul><li>Warm up for 5 minutes first, in a game or aim trainer.</li><li>Use Fullscreen, your normal pad, skates and grip.</li><li>Turn off Windows "Enhance pointer precision" if your browser can't read raw input.</li><li>A single run is a starting point. Two runs on different days that agree are far more reliable.</li><li>Play on the result for a few days before changing it again.</li></ul></details>
   <details><summary>Limits</summary><ul><li>Targets sit on a wall in front of you, so very large turns (90° and up) aren't tested.</li><li>The range is drawn at the field of view you set for your game. FOV changes how far targets look, not the sens math.</li><li>Sens is converted for hipfire. Rainbow Six Siege assumes the default MouseSensitivityMultiplierUnit of 0.02, and its sliders only take whole numbers, so round to the nearest one.</li><li>Deadlock's FOV is approximate, because Valve hasn't documented how its Camera FOV number is measured.</li><li>Marvel Rivals uses a widely used conversion of 0.0175° per count; double-check it in game.</li><li>Rust uses 0.1125° per count, exact at Rust's default FOV of 75. Sources disagree on whether a higher FOV speeds up Rust's normal turning, so if you play at 90 FOV, check the result in game.</li><li>Marvel Rivals crosshair codes can't be imported or exported yet.</li></ul></details>
@@ -299,7 +345,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <p class="tiny" id="bkMsg" aria-live="polite"></p>
  </div>
 </section>
-<footer><div class="wrap">SensDial v1.9 · <a href="https://officialgbnbhg.github.io/SensDial/patch-notes.html" target="_blank" rel="noopener">Patch notes</a> · <a href="#" data-fb="footer" target="_blank" rel="noopener">Send feedback</a><a href="#" data-kofi hidden target="_blank" rel="noopener"> · Support on Ko-fi</a> · conversions keep your cm/360 the same across games · data stays in your browser</div></footer>
+<footer><div class="wrap">SensDial v1.10 · <a href="https://officialgbnbhg.github.io/SensDial/patch-notes.html" target="_blank" rel="noopener">Patch notes</a> · <a href="#" data-fb="footer" target="_blank" rel="noopener">Send feedback</a><a href="#" data-kofi hidden target="_blank" rel="noopener"> · Support on Ko-fi</a> · conversions keep your cm/360 the same across games · data stays in your browser</div></footer>
 
 <script>
 {
@@ -529,7 +575,7 @@ $('fs').onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscr
 stage.addEventListener('mousedown',e=>{
  if(e.button!==0)return;
  const now=performance.now();
- if(phase==='idle'||phase==='done'){if(phase==='done'&&now-doneAt<1500)return;if(mode==='scorer')startScore();else if(phase==='idle')startTest();return}
+ if(phase==='idle'||phase==='done'){if(phase==='done'&&now-doneAt<1500)return;if(mode==='scorer')startScore();else if(mode==='practice')startPractice();else if(phase==='idle')startTest();return}
  if(!locked){goFS();lock();return}
  if(phase==='ready'){if(now-readyAt<700)return;goFS();startSeg();return}
  if(phase==='paused'){resume();return}
@@ -569,18 +615,20 @@ function finish(hit){
  const now=performance.now(),b=blocks[bi],S=segs[si];
  const a=analyze(tg,now),land=a.os/100*tg.A,cls=Math.abs(land)<=tg.r?'on':land>0?'over':'under';
  const rec={k:tg.k,A:tg.A,hit,miss:tg.miss,os:a.os,perp:a.perp,mt:hit?a.mt:TIMEOUT,cls};
+ if(runMode==='practice'){const st=S.id==='micro'?pr.mi:pr.fl;if(hit){st.hit++;st.mt.push(a.mt);pr.flash=now}else st.to++;st.miss+=tg.miss;st[cls]++;
+  fi++;tg=null;if(segs.length>1&&fi>=S.sc){prRotate();return}spawn();return}
  if(fi>=S.warm)(S.id==='micro'?b.mi:b.fl).push(rec);
  fi++;tg=null;
  if(fi>=S.warm+S.sc){nextSeg();return}
  spawn();
 }
 function stepTrack(now){
- const t=tg,dt=Math.min(50,now-t.last)/1000;t.last=now;
+ const t=tg,S=segs[si],dt=Math.min(50,now-t.last)/1000;t.last=now;
  t.y+=t.dir*t.v*dt;
  if(now>=t.next||Math.abs(t.y)>22){t.dir=Math.abs(t.y)>22?-Math.sign(t.y):-t.dir;t.v=18+rnd()*20;t.next=now+250+rnd()*650}
  const el=now-t.t0;
- if(el>segs[2].skip){const ey=cam.y-t.y,ep=cam.p-t.p;t.e.push([Math.hypot(ey*Math.cos(rad(cam.p)),ep),ey*t.dir])}
- if(el>=segs[2].dur){const E=t.e,n=E.length||1;const K=8,ch=[];for(let c=0;c<K;c++){const s=E.slice(Math.floor(c*E.length/K),Math.floor((c+1)*E.length/K));if(s.length)ch.push(mean(s.map(e=>e[0])))}blocks[bi].tr={on:E.filter(e=>e[0]<=P.RT).length/n*100,err:mean(E.map(e=>e[0])),bias:mean(E.map(e=>e[1])),ch};nextSeg()}
+ if(el>S.skip){const ey=cam.y-t.y,ep=cam.p-t.p,dd=Math.hypot(ey*Math.cos(rad(cam.p)),ep);if(runMode==='practice'){pr.tr.n++;pr.tr.err+=dd;if(dd<=P.RT)pr.tr.on++}else t.e.push([dd,ey*t.dir])}
+ if(el>=S.dur){if(runMode==='practice'){prRotate();return}const E=t.e,n=E.length||1;const K=8,ch=[];for(let c=0;c<K;c++){const s=E.slice(Math.floor(c*E.length/K),Math.floor((c+1)*E.length/K));if(s.length)ch.push(mean(s.map(e=>e[0])))}blocks[bi].tr={on:E.filter(e=>e[0]<=P.RT).length/n*100,err:mean(E.map(e=>e[0])),bias:mean(E.map(e=>e[1])),ch};nextSeg()}
 }
 
 function project(y,p){const ty=rad(y),tp=rad(p);return pv([Math.cos(tp)*Math.sin(ty),Math.sin(tp),Math.cos(tp)*Math.cos(ty)])}
@@ -594,7 +642,7 @@ function pv(v){
 }
 
 function draw(){
- if(phase==='idle'){try{const g=mode==='scorer'?sc.game:cfg.game;if(g!==draw.g||fovH(g)!==draw.h){draw.g=g;draw.h=fovH(g);useGame(g)}}catch(e){}}
+ if(phase==='idle'){try{const g=mode==='scorer'?sc.game:mode==='practice'?pc.game:cfg.game;if(g!==draw.g||fovH(g)!==draw.h){draw.g=g;draw.h=fovH(g);useGame(g)}}catch(e){}}
  ctx.fillStyle='#0b0c0e';ctx.fillRect(0,0,W,H);
  const NEAR=0.1,F=(W/2)/Math.tan(rad(HFOV/2));
  const cy=rad(cam.y),cp=rad(cam.p),f=[Math.cos(cp)*Math.sin(cy),Math.sin(cp),Math.cos(cp)*Math.cos(cy)],r=[Math.cos(cy),0,-Math.sin(cy)],u=[f[1]*r[2]-f[2]*r[1],f[2]*r[0]-f[0]*r[2],f[0]*r[1]-f[1]*r[0]];
@@ -616,24 +664,34 @@ function draw(){
  for(let x=-X+4;x<X;x+=4)line([x,-Y,Z],[x,-Y,ZB],'#1b1d22');
  for(let z=ZB+4;z<Z;z+=4)line([-X,-Y,z],[X,-Y,z],'#1b1d22');
  [[[-X,-Y,Z],[X,-Y,Z]],[[-X,Y,Z],[X,Y,Z]],[[-X,-Y,Z],[-X,Y,Z]],[[X,-Y,Z],[X,Y,Z]]].forEach(([a,b])=>line(a,b,'#2c2f36'));
+ const nowD=performance.now();
+ if(runMode==='practice'&&pr&&pr.on){if(phase==='play')pr.active+=Math.min(100,nowD-(pr.last||nowD));pr.last=nowD;if(phase==='play'&&pr.len&&pr.active>=pr.len)prEnd()}
  if(phase==='play'&&tg){const q=project(tg.y,tg.p);if(q){const rp=Math.tan(rad(tg.track?P.RT:tg.r))*q.F/q.z;
   const g=ctx.createRadialGradient(q.x-rp*.35,q.y-rp*.35,rp*.1,q.x,q.y,rp);g.addColorStop(0,'#ff8a94');g.addColorStop(1,'#d8283a');
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,q.y,Math.max(3,rp),0,7);ctx.fill()}
   if(tg.track)stepTrack(performance.now());else if(performance.now()-tg.t0>TIMEOUT)finish(false)}
  drawXh(ctx,Math.floor(W*DPR/2),Math.floor(H*DPR/2),xhScale(),cfg.xh);
+ if(runMode==='practice'&&pr&&phase==='play'){const fa=nowD-(pr.flash||0);if(fa<180){ctx.strokeStyle=`rgba(255,255,255,${(1-fa/180)*0.6})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(W/2,H/2,10+fa/6,0,7);ctx.stroke()}
+  const sa=nowD-(pr.segAt||0);if(segs.length>1&&sa<1100){ctx.globalAlpha=Math.min(1,(1100-sa)/300);ctx.fillStyle='#f1f1ee';ctx.font=`600 ${Math.round(Math.max(16,Math.min(26,W/34)))}px "Chakra Petch",sans-serif`;ctx.textAlign='center';ctx.fillText(segs[si].n,W/2,H*0.2);ctx.globalAlpha=1}}
  let msg='';
- if(phase==='idle')msg=mode==='scorer'?'Click here or press Start scored run':'Click here or press Start test';
+ if(phase==='idle')msg=mode==='scorer'?'Click here or press Start scored run':mode==='practice'?'Click here or press Start practice':'Click here or press Start test';
+ else if(phase==='ready'&&runMode==='practice')msg=`Practice · ${pc.drill==='mix'?'Mixed drills':segs[0].n}: click to start`;
  else if(phase==='ready')msg=`${runMode==='scorer'?'Scored run':'Set '+(bi+1)+' of 5'} · ${segs[si].n}: ${segs[si].id==='track'?'keep your crosshair on the target. Click to start':segs[si].id==='micro'?'small, close targets. Click to start':'click to start'}`;
  else if(phase==='paused')msg='Paused: click to resume';
+ else if(phase==='done'&&runMode==='practice')msg='Session over. Your stats are below. Click to go again';
  else if(phase==='done')msg=runMode==='scorer'?'Done. Your score is below. Click to play again':'Done. Results are below';
  if(msg){ctx.fillStyle='rgba(11,12,14,.75)';ctx.fillRect(0,H/2-60,W,44);ctx.fillStyle='#f1f1ee';ctx.font=`600 ${Math.round(Math.max(13,Math.min(20,W/40)))}px "Chakra Petch",sans-serif`;ctx.textAlign='center';ctx.fillText(msg,W/2,H/2-31);if(rawIn===false&&(phase==='ready'||phase==='paused')){ctx.fillStyle='#e0b34a';ctx.font='500 13px "Chakra Petch",sans-serif';ctx.fillText('Raw input is off: mouse acceleration may affect results. Chrome or Edge recommended.',W/2,H/2-72)}}
  const U=segs.map(s=>s.id==='track'?Math.round(s.dur/800):s.warm+s.sc),per=U.reduce((a,b)=>a+b,0),total=(blocks.length||1)*per;let segDone=0;
  if(si===2&&tg&&tg.track)segDone=Math.min(1,(performance.now()-tg.t0)/segs[2].dur)*U[2];else if(si<2)segDone=fi;
  const doneN=bi*per+U.slice(0,si).reduce((a,b)=>a+b,0)+segDone;
- $('prog').style.width=(phase==='idle'?0:phase==='done'?100:Math.min(100,doneN/total*100))+'%';
+ $('prog').style.width=(phase==='idle'?0:phase==='done'?100:runMode==='practice'?(pr&&pr.len?Math.min(100,pr.active/pr.len*100):0):Math.min(100,doneN/total*100))+'%';
  const S=segs[si];
+ if(runMode==='practice'&&pr&&mode==='practice'){
+  $('hud').textContent=running()?`Practice · ${S.n} · ${prClock(pr.len?pr.len-pr.active:pr.active)}${pr.len?' left':''}${pr.drill==='track'?'':' · '+(pr.fl.hit+pr.mi.hit)+' hits'}${pr.tr.n?' · '+Math.round(pr.tr.on/pr.tr.n*100)+'% on target':''}`:'';
+  $('status').textContent=phase==='done'?'Session complete.':running()?'Esc pauses. Press End session any time to see your stats.':'Pick a drill above, then press Start practice.';
+  requestAnimationFrame(draw);return}
  $('hud').textContent=phase==='play'||phase==='ready'||phase==='paused'?`${runMode==='scorer'?'Scored run':'Set '+Math.min(bi+1,5)+' / 5'} · ${S.n}${S.id==='track'?(tg&&tg.track?' · '+Math.max(0,Math.ceil((S.dur-(performance.now()-tg.t0))/1000))+'s':''):' · '+(fi<S.warm?'warm-up':(fi-S.warm+1)+' / '+S.sc)}`:'';
- $('status').textContent=phase==='idle'?(mode==='scorer'?'Pick a sens above, then press Start scored run.':'Set up above, then press Start test.'):phase==='done'?(runMode==='scorer'?'Run complete.':'Test complete.'):(runMode==='scorer'?'Esc pauses. Same course every run.':'Esc pauses. Sens is hidden until the end.');
+ $('status').textContent=phase==='idle'?(mode==='scorer'?'Pick a sens above, then press Start scored run.':mode==='practice'?'Pick a drill above, then press Start practice.':'Set up above, then press Start test.'):phase==='done'?(runMode==='scorer'?'Run complete.':'Test complete.'):(runMode==='scorer'?'Esc pauses. Same course every run.':'Esc pauses. Sens is hidden until the end.');
  requestAnimationFrame(draw);
 }
 requestAnimationFrame(draw);
@@ -767,7 +825,7 @@ function refineAt(gid,dpi,mouse,rec){const G=GAMES[gid]||GAMES.val;cfg.game=gid;
 $('refine').onclick=()=>{if(!result)return;refineAt(result.gid,result.dpi,result.mouse,result.rec)};
 
 let saved=store.get('flickRuns',[]);
-const pack=r=>({fov:r.fov,prof:r.prof,lo:r.lo,hi:r.hi,hw:r.hw,sig:r.sig,raw:r.raw,ver:'1.9',fconf:r.fconf,agree:r.agree,sc:r.sc,skipped:r.skipped,mlf:r.mlf,mqf:r.mqf,tqf:r.tqf,gid:r.gid,dpi:r.dpi,mouse:r.mouse,d:r.d,lf:r.lf,qf:r.qf,x0:r.x0,xb:r.xb,xm:r.xm,rec:r.rec,conf:r.conf,edge:r.edge,over:r.over,under:r.under,mt:r.mt,acc:r.acc,drift:r.drift,
+const pack=r=>({fov:r.fov,prof:r.prof,lo:r.lo,hi:r.hi,hw:r.hw,sig:r.sig,raw:r.raw,ver:'1.10',fconf:r.fconf,agree:r.agree,sc:r.sc,skipped:r.skipped,mlf:r.mlf,mqf:r.mqf,tqf:r.tqf,gid:r.gid,dpi:r.dpi,mouse:r.mouse,d:r.d,lf:r.lf,qf:r.qf,x0:r.x0,xb:r.xb,xm:r.xm,rec:r.rec,conf:r.conf,edge:r.edge,over:r.over,under:r.under,mt:r.mt,acc:r.acc,drift:r.drift,
  bs:r.bs.map(b=>({sens:b.sens,x:b.x,os:b.os,eff:b.eff,acc:b.acc,over:b.over,under:b.under,on:b.on,bal:b.bal,mos:b.mos,meff:b.meff,macc:b.macc,ton:b.ton,terr:b.terr,tbias:b.tbias})),
  all:r.all.map(f=>({k:f.k,os:+f.os.toFixed(2),rel:+f.rel.toFixed(2),perp:+f.perp.toFixed(2),mt:Math.round(f.mt),miss:f.miss,hit:f.hit,cls:f.cls}))});
 const unpack=(s)=>({...s.full,G:GAMES[s.full.gid]||GAMES.val,savedId:s.id});
@@ -815,10 +873,10 @@ $('clearH').onclick=()=>{if($('clearH').dataset.sure!=='1'){$('clearH').dataset.
 renderHist();comboUI();
 
 let mode='finder';
-function setMode(m){mode=m==='scorer'?'scorer':'finder';document.body.dataset.mode=mode;$('tabF').setAttribute('aria-selected',mode==='finder');$('tabS').setAttribute('aria-selected',mode==='scorer');
+function setMode(m){mode=m==='scorer'||m==='practice'?m:'finder';document.body.dataset.mode=mode;$('tabF').setAttribute('aria-selected',mode==='finder');$('tabS').setAttribute('aria-selected',mode==='scorer');$('tabP').setAttribute('aria-selected',mode==='practice');if(mode==='practice')try{prSync()}catch(e){}
  if(phase==='play'||phase==='ready'||phase==='paused'){if(runMode!==mode){phase='idle';tg=null;blocks=[];try{document.exitPointerLock()}catch(e){}}}
  if(phase==='done'&&runMode!==mode)phase='idle'}
-const route=()=>{const hs=(location.hash||'#finder').slice(1);if(hs==='finder'||hs==='scorer')setMode(hs);else setMode(mode)};
+const route=()=>{const hs=(location.hash||'#finder').slice(1);if(hs==='finder'||hs==='scorer'||hs==='practice')setMode(hs);else setMode(mode)};
 window.addEventListener('hashchange',route);
 
 let sc=store.get('scorerCfg',{game:cfg.game,sens:cfg.sens,dpi:cfg.dpi,mouse:cfg.mouse||''});
@@ -889,7 +947,34 @@ function renderLb(){
  $('scHist').innerHTML=rec.length?rec.map(r=>`<tr><td>${esc(r.d)}</td><td class="num">${fmt(r.sens,G.dp)}${G.u||''} <span class="tiny">@${esc(r.dpi)}</span></td><td>${esc(r.mouse||'')}</td><td class="n">${r.score}</td><td class="n">${Math.round(r.F.pts)}</td><td class="n">${Math.round(r.M.pts)}</td><td class="n">${Math.round(r.T.pts)}</td><td class="n"><button data-delrun="${r.id}" aria-label="Delete run">✕</button></td></tr>`).join('')
   :`<tr><td colspan="8" class="mute">No runs yet.</td></tr>`;
 }
-$('lbGame').onchange=renderLb;
+$('lbGame').onchange=()=>renderLb();
+// ---- progress chart (scorer)
+const PGC=['#ff4655','#8fb3c9','#e0b34a','#7bd389'];
+function renderProgress(){
+ const g=$('lbGame').value,G=GAMES[g]||GAMES.val,runs=scRuns.filter(r=>r.game===g&&String(r.key).includes('|c2')).sort((a,b)=>a.id-b.id),svg=$('pgChart');
+ if(runs.length<2){$('pgWrap').hidden=true;$('pgNote').textContent=runs.length?'Play one more scored run to start your progress chart.':'Your progress chart appears here after two scored runs.';if(svg._ro)svg._ro.disconnect();return}
+ $('pgWrap').hidden=false;
+ const cnt={};for(const r of runs)cnt[r.key]=(cnt[r.key]||0)+1;
+ const sv=k=>runs.find(r=>r.key===k).sens,keys=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,4).sort((a,b)=>sv(a)-sv(b)),col=r=>{const i=keys.indexOf(r.key);return i<0?'#7d828a':PGC[i]};
+ const manyDpi=new Set(runs.map(r=>r.dpi)).size>1,lab=r=>`${fmt(r.sens,G.dp)}${G.u||''}${manyDpi?' @'+r.dpi:''}`;
+ const roll=runs.map((r,i)=>mean(runs.slice(Math.max(0,i-4),i+1).map(x=>x.score)));
+ const dlab=r=>new Date(r.id).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+ const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const L=46,Rm=14,T=14,B=30,n=runs.length;
+  const sc0=runs.map(r=>r.score);let y0=Math.min(...sc0,...roll),y1=Math.max(...sc0,...roll);const pad=Math.max(20,(y1-y0)*0.12);y0=Math.max(0,y0-pad);y1=Math.min(1000,y1+pad);
+  const X=i=>L+(n===1?0.5:i/(n-1))*(W-L-Rm),Y=v=>T+(1-(v-y0)/(y1-y0||1))*(H-T-B);let s='';
+  for(let i=0;i<=3;i++){const v=y0+(y1-y0)*i/3;s+=`<line x1="${L}" x2="${W-Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${Math.round(v)}</text>`}
+  const tk=Math.min(n,W<480?3:5),seen=new Set();for(let j=0;j<tk;j++){const i=tk===1?0:Math.round(j*(n-1)/(tk-1)),t=dlab(runs[i]);if(seen.has(i))continue;seen.add(i);s+=`<text x="${X(i)}" y="${H-8}" text-anchor="${j===0?'start':j===tk-1?'end':'middle'}" font-size="12" fill="currentColor" opacity=".6">${esc(t)}</text>`}
+  s+=`<path d="${roll.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('')}" fill="none" stroke="currentColor" opacity=".55" stroke-width="2"/>`;
+  const rr=n>60?3:n>25?4:5;runs.forEach((r,i)=>{s+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(r.score).toFixed(1)}" r="${rr}" fill="${col(r)}" style="stroke:var(--panel)" stroke-width="1.5"><title>${esc(dlab(r))} · ${esc(lab(r))} · ${r.score}</title></circle>`});
+  svg.innerHTML=s};
+ if(svg._ro)svg._ro.disconnect();svg._ro=new ResizeObserver(draw);svg._ro.observe(svg);draw();
+ const other=runs.some(r=>!keys.includes(r.key));
+ $('pgLeg').innerHTML=keys.map((k,i)=>{const r=runs.find(x=>x.key===k);return `<span><i style="background:${PGC[i]}"></i>${esc(lab(r))} (${cnt[k]})</span>`}).join('')+(other?'<span><i style="background:#7d828a"></i>Other sens</span>':'')+'<span><i class="ln" style="background:currentColor;opacity:.55"></i>Last-5 average</span>';
+ const best=runs.reduce((a,b)=>b.score>a.score?b:a);let note=`Best run: ${best.score} at ${lab(best)} on ${dlab(best)}.`;
+ if(runs.length>=10){const a=mean(runs.slice(0,5).map(r=>r.score)),b=mean(runs.slice(-5).map(r=>r.score)),d=Math.round(b-a);note+=` Your last 5 runs average ${Math.round(b)}, ${d>0?'up '+d+' from':d<0?'down '+(-d)+' from':'the same as'} your first 5 (${Math.round(a)}).`}
+ else note+=` After ${10-runs.length} more run${10-runs.length===1?'':'s'}, this compares your first 5 runs with your latest 5.`;
+ $('pgNote').textContent=note;
+}
 $('lb').onclick=e=>{const b=e.target.closest('button[data-sc]');if(!b)return;const [g,d,s]=b.dataset.sc.split('|'),ff=b.dataset.sc.split('|').find(x=>x[0]==='f');if(ff)setFov(g,+ff.slice(1));
  sc.game=g;sc.dpi=+d;sc.sens=+s;$('scGame').value=g;$('scDpi').value=d;$('scSens').value=+(+s).toFixed(GAMES[g].dp);store.set('scorerCfg',sc);readSc();fovUI(g,$('scFov'),'scFovNote');stage.scrollIntoView({behavior:'smooth',block:'center'});startScore()};
 $('scHist').onclick=e=>{const b=e.target.closest('button[data-delrun]');if(!b)return;
@@ -897,7 +982,82 @@ $('scHist').onclick=e=>{const b=e.target.closest('button[data-delrun]');if(!b)re
  scRuns=scRuns.filter(r=>String(r.id)!==b.dataset.delrun);store.set('scoreRuns',scRuns);renderLb()};
 $('toScore').onclick=()=>{if(!result)return;const G=result.G;sc.game=result.gid;sc.dpi=result.dpi;sc.sens=+result.rec.toFixed(G.dp);if(result.mouse)sc.mouse=result.mouse;
  $('scGame').value=sc.game;$('scDpi').value=sc.dpi;$('scSens').value=sc.sens;$('scMouse').value=sc.mouse;store.set('scorerCfg',sc);readSc();$('lbGame').value=sc.game;renderLb();location.hash='#scorer';window.scrollTo({top:0,behavior:'smooth'})};
-readSc();renderLb();route();
+{const _rl=renderLb;renderLb=function(){_rl();renderProgress()}}
+readSc();renderLb();
+// ---- practice mode
+const PR_SEGS={flick:{id:'flick',n:'Flicks',warm:0,sc:10},micro:{id:'micro',n:'Micro-adjust',warm:0,sc:8},track:{id:'track',n:'Tracking',dur:12000,skip:800}};
+const PR_DRILL={mix:'Mixed',flick:'Flicks',micro:'Micro-adjust',track:'Tracking'};
+let pc=store.get('practiceCfg',{game:sc.game,sens:sc.sens,dpi:sc.dpi,drill:'mix',len:120}),pr=null,prRuns=store.get('practiceRuns',[]),prLast=null;
+if(!GAMES[pc.game])pc.game='val';
+$('prGame').innerHTML=Object.entries(GAMES).map(([k,g])=>`<option value="${k}">${g.n}</option>`).join('');
+function prSync(){$('prGame').value=pc.game;$('prSens').value=pc.sens;$('prDpi').value=pc.dpi;$('prDrill').value=pc.drill;$('prLen').value=String(pc.len);fovUI(pc.game,$('prFov'),'prFovNote');prCmUI();prRecUI()}
+function prCmUI(){const G=GAMES[pc.game];$('prCm').textContent=`${cm360(G.yaw,pc.sens,pc.dpi).toFixed(1)} cm/360.`}
+function readPr(){const s=parseFloat($('prSens').value),d=parseFloat($('prDpi').value),ng=$('prGame').value;
+ if(ng!==pc.game&&s>0){const c=s*GAMES[pc.game].yaw/GAMES[ng].yaw;pc.sens=+c.toFixed(GAMES[ng].dp+1);$('prSens').value=+c.toFixed(GAMES[ng].dp)}else if(s>0)pc.sens=s;
+ pc.game=ng;if(d>=100)pc.dpi=d;pc.drill=$('prDrill').value;pc.len=+$('prLen').value;store.set('practiceCfg',pc);prCmUI()}
+for(const k of ['prGame','prSens','prDpi','prDrill','prLen'])$(k).onchange=readPr;
+$('prGame').addEventListener('change',()=>fovUI(pc.game,$('prFov'),'prFovNote'));
+$('prSens').oninput=()=>{const s=parseFloat($('prSens').value);if(s>0){const G=GAMES[$('prGame').value];$('prCm').textContent=`${cm360(G.yaw,s,pc.dpi).toFixed(1)} cm/360.`}};
+$('prFov').onchange=()=>{setFov(pc.game,parseFloat($('prFov').value));fovUI(pc.game,$('prFov'),'prFovNote');if(cfg.game===pc.game)fovUI(cfg.game,$('fov'),'fovNote');if(sc.game===pc.game)fovUI(sc.game,$('scFov'),'scFovNote')};
+function prRecUI(){const s=[...saved].reverse().find(x=>x.full&&x.full.gid&&x.full.rec>0);if(!s){$('prRecWrap').hidden=true;return}
+ const G=GAMES[s.full.gid]||GAMES.val;$('prRecWrap').hidden=false;$('prUseRec').textContent=`Use my latest Sens finder result: ${fmt(s.full.rec,G.dp)}${G.u||''} ${G.n.split(' (')[0]} at ${s.full.dpi} DPI`;
+ $('prUseRec').onclick=()=>{pc.game=s.full.gid;pc.sens=+(+s.full.rec).toFixed(G.dp);pc.dpi=s.full.dpi;store.set('practiceCfg',pc);prSync()}}
+const prClock=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
+const prStat=()=>({hit:0,to:0,miss:0,mt:[],on:0,over:0,under:0});
+function startPractice(){
+ readPr();try{stage.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}runMode='practice';rnd=Math.random;runGame=pc.game;useGame(runGame);
+ segs=pc.drill==='mix'?[PR_SEGS.flick,PR_SEGS.micro,PR_SEGS.track]:pc.drill==='track'?[{...PR_SEGS.track,dur:Infinity}]:[PR_SEGS[pc.drill]];
+ blocks=[{m:1,sens:pc.sens,fl:[],mi:[],tr:null,bag:[]}];bi=0;si=0;fi=0;cam={y:0,p:0};origin={y:0,p:0};$('prRes').style.display='none';
+ pr={on:true,game:pc.game,sens:pc.sens,dpi:pc.dpi,drill:pc.drill,len:pc.len*1000,active:0,last:0,flash:0,segAt:0,fl:prStat(),mi:prStat(),tr:{n:0,on:0,err:0},fov:fovVal(pc.game)};
+ try{document.activeElement&&document.activeElement.blur()}catch(e){}phase='ready';readyAt=performance.now();runRaw=true;goFS();lock();
+}
+function prRotate(){fi=0;tg=null;si=(si+1)%segs.length;origin={y:Math.max(-ZY,Math.min(ZY,cam.y)),p:Math.max(-ZP,Math.min(ZP,cam.p))};if(pr)pr.segAt=performance.now();spawn()}
+$('prStart').onclick=guarded($('prStart'),startPractice);
+$('prAgain').onclick=()=>{stage.scrollIntoView({behavior:'smooth',block:'center'});startPractice()};
+function prSum(st){const att=st.hit+st.to;return{hit:st.hit,to:st.to,miss:st.miss,mt:st.mt.length?med(st.mt):null,clean:att?st.on/att*100:null,over:att?st.over/att*100:null,under:att?st.under/att*100:null}}
+function prEnd(){
+ if(!pr||!pr.on)return;pr.on=false;tg=null;
+ const F=prSum(pr.fl),M=prSum(pr.mi),hits=F.hit+M.hit,clicks=hits+F.miss+M.miss,allMt=[...pr.fl.mt,...pr.mi.mt];
+ const T=pr.tr.n?{on:pr.tr.on/pr.tr.n*100,err:pr.tr.err/pr.tr.n}:null,secs=Math.round(pr.active/1000);
+ phase=secs<3&&!hits&&!T?'idle':'done';doneAt=performance.now();try{document.exitPointerLock()}catch(e){}exitFS();
+ if(phase==='idle')return;
+ const prev=[...prRuns].reverse().find(r=>r.game===pr.game&&r.dpi===pr.dpi&&Math.abs(r.sens-pr.sens)<1e-9&&r.drill===pr.drill&&r.len===pr.len/1000);
+ prLast={id:Date.now(),d:new Date().toLocaleDateString(),game:pr.game,sens:pr.sens,dpi:pr.dpi,drill:pr.drill,len:pr.len/1000,secs,fov:pr.fov,raw:runRaw,
+  hits,acc:clicks?hits/clicks*100:null,mt:allMt.length?med(allMt):null,F,M,T,prev:prev?{mt:prev.mt,acc:prev.acc,T:prev.T,hits:prev.hits,secs:prev.secs}:null};
+ prRuns.push(prLast);prRuns=prRuns.slice(-100);store.set('practiceRuns',prRuns);renderPr();renderPrHist();
+}
+function renderPr(){
+ const r=prLast;if(!r)return;const G=GAMES[r.game],gn=G.n.split(' (')[0];$('prRes').style.display='';
+ const trackOnly=r.drill==='track';
+ $('prLbl').textContent=trackOnly?'Time on target':'Targets hit';
+ $('prBig').textContent=trackOnly?(r.T?Math.round(r.T.on)+'%':'–'):String(r.hits);
+ $('prMeta').textContent=`${fmt(r.sens,G.dp)}${G.u||''} ${gn} at ${r.dpi} DPI · ${cm360(G.yaw,r.sens,r.dpi).toFixed(1)} cm/360 · ${PR_DRILL[r.drill]} · ${prClock(r.secs*1000)}${!trackOnly&&r.secs>=10?' · '+(r.hits/(r.secs/60)).toFixed(0)+' hits a minute':''}`;
+ let note='';const p=r.prev;
+ if(p){const bits=[];
+  if(r.mt!=null&&p.mt!=null){const d=Math.round(p.mt-r.mt);bits.push(d>0?`${d} ms faster to hit (${Math.round(r.mt)} vs ${Math.round(p.mt)} ms)`:d<0?`${-d} ms slower to hit (${Math.round(r.mt)} vs ${Math.round(p.mt)} ms)`:'the same time to hit')}
+  if(r.acc!=null&&p.acc!=null){const d=Math.round(r.acc-p.acc);if(d)bits.push(`click accuracy ${d>0?'up':'down'} ${Math.abs(d)} point${Math.abs(d)===1?'':'s'}`)}
+  if(r.T&&p.T){const d=Math.round(r.T.on-p.T.on);if(d)bits.push(`${Math.abs(d)} point${Math.abs(d)===1?'':'s'} ${d>0?'more':'less'} time on target`)}
+  note=bits.length?`Compared with your last ${PR_DRILL[r.drill].toLowerCase()} session at this sens and length: ${bits.join(', ')}.`:'';}
+ else note='Your first session at this sens, drill and length. Play the same setup again to see how you compare.';
+ if(r.raw===false)note+=' Raw mouse input was off, so mouse acceleration may have affected this session.';
+ $('prNote').textContent=note.trim();
+ const line=(n,st,u)=>st&&(st.hit||st.to)?`<div class="prs"><b>${n}</b><span>${st.hit} hit${st.hit===1?'':'s'}${st.mt!=null?' · '+Math.round(st.mt)+' ms median to hit':''}${st.clean!=null?' · '+Math.round(st.clean)+'% '+u:''} · ${st.miss} missed click${st.miss===1?'':'s'}${st.to?' · '+st.to+' timed out':''}${st.over!=null&&st.hit+st.to>=5?`<br><span class="tiny">First movement: ${Math.round(st.over)}% past the target, ${Math.round(st.under)}% short</span>`:''}</span></div>`:'';
+ $('prParts').innerHTML=(line('Flicks',r.F,'clean first flicks')+line('Micro-adjust',r.M,'clean first moves')+(r.T?`<div class="prs"><b>Tracking</b><span>${Math.round(r.T.on)}% of the time on target · ${r.T.err.toFixed(1)}° average distance</span></div>`:''))||'<p class="tiny">Not enough targets to summarize.</p>';
+if(r.F.hit+r.F.to+r.M.hit+r.M.to>=5) $('prParts').innerHTML+=`<p class="tiny" style="margin:12px 0 0">If you overshoot a lot more than you undershoot, the sens may feel fast to you; mostly short suggests it feels slow. A few sessions over several days tell you more than one.</p>`;
+}
+function renderPrHist(){
+ const rows=[...prRuns].reverse().slice(0,20);
+ $('prHist').innerHTML=rows.length?rows.map(r=>{const G=GAMES[r.game]||GAMES.val;return `<tr><td>${esc(r.d)}</td><td>${esc(G.n.split(' (')[0])}</td><td class="num">${fmt(r.sens,G.dp)}${G.u||''} <span class="tiny">@${esc(r.dpi)}</span></td><td>${esc(PR_DRILL[r.drill]||'')}</td><td class="n">${prClock(r.secs*1000)}</td><td class="n">${r.drill==='track'?'–':r.hits}</td><td class="n">${r.acc!=null?Math.round(r.acc)+'%':'–'}</td><td class="n">${r.mt!=null?Math.round(r.mt)+' ms':'–'}</td><td class="n">${r.T?Math.round(r.T.on)+'%':'–'}</td><td class="n"><button data-delpr="${r.id}" aria-label="Delete session">✕</button></td></tr>`}).join('')
+  :'<tr><td colspan="10" class="mute">No practice sessions yet.</td></tr>'}
+$('prHist').onclick=e=>{const b=e.target.closest('button[data-delpr]');if(!b)return;
+ if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Delete?';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='✕'}},3000);return}
+ prRuns=prRuns.filter(r=>String(r.id)!==b.dataset.delpr);store.set('practiceRuns',prRuns);renderPrHist()};
+$('prClear').onclick=()=>{const b=$('prClear');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Click again to clear all';setTimeout(()=>{b.dataset.sure='';b.textContent='Clear practice history'},3000);return}
+ prRuns=[];store.set('practiceRuns',prRuns);renderPrHist()};
+$('prToScore').onclick=()=>{const r=prLast;if(!r)return;const G=GAMES[r.game];sc.game=r.game;sc.dpi=r.dpi;sc.sens=+(+r.sens).toFixed(G.dp);
+ $('scGame').value=sc.game;$('scDpi').value=sc.dpi;$('scSens').value=sc.sens;store.set('scorerCfg',sc);readSc();fovUI(sc.game,$('scFov'),'scFovNote');$('lbGame').value=sc.game;renderLb();location.hash='#scorer';window.scrollTo({top:0,behavior:'smooth'})};
+prSync();renderPrHist();route();
+
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 if(location.protocol==='file:'){const l=document.querySelector('a.logo');if(l)l.removeAttribute('href')}
 
@@ -906,9 +1066,9 @@ try{if(!localStorage.getItem('slWelcome'))$('welcome').hidden=false}catch(e){$('
 $('welcomeX').onclick=()=>{$('welcome').hidden=true;try{localStorage.setItem('slWelcome','1')}catch(e){}};
 if(window.matchMedia&&matchMedia('(pointer: coarse)').matches&&!matchMedia('(any-pointer: fine)').matches)$('touchWarn').hidden=false;
 document.addEventListener('pointerlockerror',()=>{$('status').textContent='Your browser blocked mouse capture. Click inside the range again; if it keeps failing, open SensDial in its own browser tab.'});
-$('quit').onclick=()=>{phase='idle';tg=null;blocks=[];bi=0;si=0;fi=0;pausedAt=0;try{document.exitPointerLock()}catch(e){}exitFS()};
-setInterval(()=>{$('quit').hidden=!(phase==='play'||phase==='ready'||phase==='paused')},250);
-const SITE='https://officialgbnbhg.github.io/SensDial/',VER='1.9',KOFI='https://ko-fi.com/officialgb';
+$('quit').onclick=()=>{if(runMode==='practice'&&running()){prEnd();return}phase='idle';tg=null;blocks=[];bi=0;si=0;fi=0;pausedAt=0;try{document.exitPointerLock()}catch(e){}exitFS()};
+setInterval(()=>{$('quit').hidden=!(phase==='play'||phase==='ready'||phase==='paused');const qt=runMode==='practice'?'End session':'Quit run';if($('quit').textContent!==qt)$('quit').textContent=qt},250);
+const SITE='https://officialgbnbhg.github.io/SensDial/',VER='1.10',KOFI='https://ko-fi.com/officialgb';
 // ---- share cards
 async function cardPNG(o){
  try{await Promise.all([document.fonts.load('700 120px "Chakra Petch"'),document.fonts.load('600 30px "Chakra Petch"'),document.fonts.load('500 26px Inter')])}catch(e){}
@@ -968,7 +1128,7 @@ $('copyRes').onclick=()=>{if(!result)return;const G=result.G,d=result.dpi;
  copyText(lines.join('\n')+'\nFind yours: '+SITE,$('saveMsg'),'Result copied. Paste it anywhere.')};
 $('copyScore').onclick=()=>{if(!lastRun)return;const G=GAMES[lastRun.game];
  copyText(`I scored ${lastRun.score}/1000 in SensDial at ${fmt(lastRun.sens,G.dp)}${G.u||''} ${G.n.split(' (')[0]} sens (${lastRun.dpi} DPI, ${cm360(G.yaw,lastRun.sens,lastRun.dpi).toFixed(1)} cm/360). Flicks ${Math.round(lastRun.F.pts)}, micro ${Math.round(lastRun.M.pts)}, tracking ${Math.round(lastRun.T.pts)}. Try to beat it: ${SITE}`,$('copyScMsg'),'Score copied. Paste it anywhere.')};
-const BK=['flickCfg','flickRuns','scorerCfg','scoreRuns'];
+const BK=['flickCfg','flickRuns','scorerCfg','scoreRuns','practiceCfg','practiceRuns'];
 $('bkOut').onclick=()=>{const o={app:'sensdial',v:1};for(const k of BK)o[k]=store.get(k,null);$('bkText').value=JSON.stringify(o);$('bkMsg').textContent='Backup created. Press Copy, then paste it into SensDial on the other computer.'};
 $('bkCopy').onclick=()=>{const t=$('bkText').value;if(!t){$('bkMsg').textContent='Press Create backup first.';return}copyText(t,$('bkMsg'),'Copied.')};
 $('bkIn').onclick=()=>{let o;try{o=JSON.parse($('bkText').value)}catch(e){$('bkMsg').textContent='That text isn\'t a SensDial backup.';return}

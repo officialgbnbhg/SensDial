@@ -4,6 +4,13 @@ SensDial was called Sens Lab until v1.8 and briefly TrueSens until v1.9.
 
 Every update, newest first. Also on the site: https://officialgbnbhg.github.io/SensDial/patch-notes.html
 
+## v1.10: Practice mode and progress tracking (December 1, 2026)
+- New **Practice** tab: an endless range at any sens. Pick Mixed (rotates 10 flicks, 8 micro-adjusts and 12 seconds of tracking), Flicks, Micro-adjust or Tracking, and play for 1, 2 or 5 minutes or until you stop.
+- Live stats while you practice, then a session summary: targets hit, click accuracy, median time to hit, clean first movements, overshoot vs undershoot, and time on target while tracking. Each session is compared with your last one at the same sens, drill and length.
+- Recent practice sessions are listed under the summary. One click loads your latest Sens finder result, and "Score this sens" takes a practiced sens straight to the scorer.
+- New **progress chart** in the Sens scorer: every scored run for a game over time, colored by sens, with a last-5 average line. Once you have 10 runs it compares your first 5 with your latest 5.
+- Backups now include practice sessions and settings.
+
 ## v1.9: Final name: SensDial (December 1, 2026)
 - Renamed from TrueSens to SensDial: another mouse-sensitivity project already uses the TrueSens name. Checked GitHub, the web, Steam, itch.io and app stores first this time.
 - New address: https://officialgbnbhg.github.io/SensDial/ (repo: officialgbnbhg/SensDial). Old Sens Lab and TrueSens links forward automatically.

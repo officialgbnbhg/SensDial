@@ -78,6 +78,9 @@ input,select{width:100%;height:48px;font:16px Inter,sans-serif;padding:0 12px;bo
 .mk-t{width:100%;border-collapse:collapse}.mk-t td,.mk-t th{padding:6px 4px;border-bottom:1px solid #e3e4e6;text-align:left;font-size:13px}.mk-t td:not(:first-child),.mk-t th:not(:first-child){text-align:right;font-family:"Chakra Petch",sans-serif;font-weight:600}.mk-t th{font-weight:500;color:#5c6068;font-family:Inter,sans-serif!important;font-size:12px}
 .mk-sc{margin-top:12px}
 .mk-bar{display:grid;grid-template-columns:3.5em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:8px 0;font-weight:600}.mk-bar i{height:12px;border-radius:6px;background:#e3e4e6;overflow:hidden}.mk-bar b{display:block;height:100%;background:#3a5568}.mk-bar.lead b{background:#ff4655}.mk-bar span:last-child{text-align:right}
+.tool.wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}.tool.wide .shot{padding:24px}
+@media(max-width:900px){.tool.wide{grid-template-columns:minmax(0,1fr)}.tool.wide .shot{padding:0 24px 24px}}
+.mk-pr{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 10px;margin-top:12px;font-size:13px}.mk-pr b{font-weight:600}
 .mk-note{margin:10px 0 0;font-size:11px;color:#5c6068;text-align:right}
 .tag{display:inline-block;font-size:13px;color:var(--steel);border:1px solid #33414b;border-radius:999px;padding:2px 10px;margin-bottom:12px}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:28px;counter-reset:s}
@@ -143,8 +146,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
 <section class="band" id="tools">
  <div class="wrap">
-  <h2>Two tools, one range</h2>
-  <p class="mute">Both use the same 3D range, your own crosshair, and raw mouse input when your browser supports it.</p>
+  <h2>Three tools, one range</h2>
+  <p class="mute">All three use the same 3D range, your own crosshair, and raw mouse input when your browser supports it.</p>
   <div class="tools">
    <article class="tool">
     <div class="txt"><span class="tag">Sens finder · about 5 minutes</span><h3>Get a recommendation</h3>
@@ -155,12 +158,19 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
    </article>
    <article class="tool">
     <div class="txt"><span class="tag">Sens scorer · 90 seconds a run</span><h3>Compare sens values head to head</h3>
-     <p class="mute">Pick a sens and play a scored run on the same course every time. Scores out of 1000 build a leaderboard of your sensitivities, with averages, bests and run-to-run spread, so you can see whether 0.165 really beats 0.18.</p></div>
+     <p class="mute">Pick a sens and play a scored run on the same course every time. Scores out of 1000 build a leaderboard of your sensitivities, with averages, bests and run-to-run spread, so you can see whether 0.165 really beats 0.18. A progress chart shows whether your scores are climbing over time.</p></div>
     <div class="shot"><div class="mock"><span class="small">Leaderboard · Valorant</span>
 <div class="mk-bar lead"><span class="num">0.185</span><i><b style="width:94%"></b></i><span class="num">742</span></div>
 <div class="mk-bar"><span class="num">0.220</span><i><b style="width:88%"></b></i><span class="num">708</span></div>
 <div class="mk-bar"><span class="num">0.150</span><i><b style="width:84%"></b></i><span class="num">680</span></div>
 <table class="mk-t mk-sc"><tr><th>Sens</th><th>Runs</th><th>Average</th><th>Best</th></tr><tr><td>0.185</td><td>3</td><td>742</td><td>756</td></tr><tr><td>0.220</td><td>3</td><td>708</td><td>721</td></tr><tr><td>0.150</td><td>3</td><td>680</td><td>689</td></tr></table><p class="mk-note">Example leaderboard</p></div></div>
+   </article>
+   <article class="tool wide">
+    <div class="txt"><span class="tag">Practice · as long as you like</span><h3>Warm up and settle in</h3>
+     <p class="mute">An endless range at any sens: mixed drills, or just flicks, micro-adjusts or tracking, for 1, 2 or 5 minutes or until you stop. Use it to warm up before a test, or to get used to a new sens before you take it into your game. You get live stats while you play and a summary at the end, compared with your last session.</p></div>
+    <div class="shot"><div class="mock"><span class="small">Targets hit</span><div class="num mk-big">54</div><span class="small">0.185 Valorant · 800 DPI · Mixed · 2:00</span>
+<div class="mk-pr"><b>Flicks</b><span>30 hits · 412 ms median · 61% clean</span><b>Micro-adjust</b><span>24 hits · 330 ms median · 58% clean</span><b>Tracking</b><span>64% of the time on target</span></div>
+<p class="mk-note">Example session: 18 ms faster than last time</p></div></div>
    </article>
   </div>
  </div>
@@ -214,7 +224,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 </section>
 
 <footer>
- <div class="wrap"><span>SensDial v1.9 · <a href="patch-notes.html">Patch notes</a> · <a href="https://github.com/officialgbnbhg/SensDial/issues/new" target="_blank" rel="noopener">Send feedback</a> · <a href="https://ko-fi.com/officialgb" target="_blank" rel="noopener">Support on Ko-fi</a></span><span>Made for players who want the right number, not a guess.</span></div>
+ <div class="wrap"><span>SensDial v1.10 · <a href="patch-notes.html">Patch notes</a> · <a href="https://github.com/officialgbnbhg/SensDial/issues/new" target="_blank" rel="noopener">Send feedback</a> · <a href="https://ko-fi.com/officialgb" target="_blank" rel="noopener">Support on Ko-fi</a></span><span>Made for players who want the right number, not a guess.</span></div>
 </footer>
 
 <script>
