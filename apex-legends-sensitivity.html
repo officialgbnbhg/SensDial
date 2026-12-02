@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apex Legends Sensitivity Finder and Converter (Free) | SensDial</title>
+<meta name="description" content="Find your best Apex Legends sensitivity with a free in-browser aim test, convert your Apex Legends sens to 10 other games at the same cm/360, and look up Apex Legends sens for any DPI.">
+<link rel="canonical" href="https://officialgbnbhg.github.io/SensDial/apex-legends-sensitivity.html">
+<meta property="og:title" content="Apex Legends Sensitivity Finder and Converter (Free) | SensDial">
+<meta property="og:description" content="Find your best Apex Legends sensitivity with a free in-browser aim test, convert your Apex Legends sens to 10 other games at the same cm/360, and look up Apex Legends sens for any DPI.">
+<meta property="og:url" content="https://officialgbnbhg.github.io/SensDial/apex-legends-sensitivity.html">
+<meta name="theme-color" content="#121316">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:dark;--bg:#121316;--bg2:#17191d;--panel:#1c1f24;--line:#2c2f35;--ink:#f1f1ee;--mute:#a3a7ad;--red:#ff4655;--steel:#8fb3c9}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(5vw,16px)}
+h1,h2,h3,.num{font-family:"Chakra Petch",Inter,sans-serif}
+h1{font-size:clamp(38px,6vw,64px);line-height:1.03;margin:0 0 16px;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 12px;text-wrap:balance}
+h3{font-size:20px;line-height:1.2;margin:0 0 6px}
+p{margin:0 0 12px;max-width:66ch}
+.mute{color:var(--mute)}
+nav{position:sticky;top:0;z-index:5;background:rgba(18,19,22,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+.logo{display:inline-flex;gap:10px;align-items:center;font:700 22px "Chakra Petch",sans-serif;text-decoration:none}
+.links{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.links a{text-decoration:none;color:var(--mute);padding:10px 12px;border-radius:8px;font-weight:500}
+.links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;font:600 16px Inter,sans-serif;text-decoration:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.links .btn{min-height:44px;padding:0 16px;color:#fff}
+@media(max-width:700px){.links a:not(.btn){display:none}}
+.hero{padding:clamp(40px,7vw,88px) 0 0;text-align:center}
+.hero p{margin-inline:auto;font-size:18px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:26px 0 10px}
+.meta{font-size:14px;color:var(--mute)}
+.monitor{position:relative;max-width:1100px;margin:44px auto 0;padding:14px 14px 0;background:#0b0c0e;border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -30px 80px rgba(255,70,85,.08)}
+.monitor canvas{display:block;width:100%;aspect-ratio:16/9;border-radius:8px 8px 0 0;background:#17191d}
+.chip{position:absolute;right:clamp(14px,5%,56px);bottom:clamp(18px,8%,70px);background:rgba(28,31,36,.94);border:1px solid #3a3d44;border-left:4px solid var(--red);border-radius:12px;padding:12px 16px;text-align:left;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.chip .num{font-size:clamp(26px,4vw,40px);font-weight:700;color:var(--red);line-height:1}
+.chip small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+@media(max-width:560px){.chip{position:static;margin:12px 0 14px}}
+.band{padding:clamp(56px,8vw,104px) 0}
+.alt{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.conv{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+input,select{width:100%;height:48px;font:16px Inter,sans-serif;padding:0 12px;border-radius:8px;border:1px solid #3a3d44;background:#24262b;color:var(--ink)}
+.out{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px 20px}
+.out .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.out .row:last-child{border-bottom:0}
+.out button.row{width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:0;min-height:0;margin:0;padding:13px 8px;transition:background .12s}
+.out button.row:hover,.out button.row:focus-visible{background:rgba(255,255,255,.05)}.out button.row[aria-pressed=true]{cursor:default}.out button.row[aria-pressed=true]:hover{background:none}
+.out button.row .use{font-size:12px;color:var(--mute);margin-left:8px;opacity:0;transition:opacity .12s}.out button.row:hover .use,.out button.row:focus-visible .use{opacity:1}
+.out .num{font-size:24px;font-weight:600;white-space:nowrap}
+.out .cm{font-size:14px;color:var(--mute);text-align:center;padding:12px 0 4px}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:32px}
+.tool{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.tool .txt{padding:24px 24px 8px}
+.tool .shot{margin-top:auto}
+.tool .shot{-webkit-mask-image:none;mask-image:none;max-height:none;padding:0 24px 24px}
+.mock{background:#f6f6f4;color:#121316;border-radius:12px;padding:16px;font-size:14px}
+.mock .small{color:#5c6068;font-size:12px}
+.mk-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.mk-big{font-size:40px;font-weight:700;color:#ff4655;line-height:1;margin:2px 0}
+.mk-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.mk-pills span{font-size:11px;border:1px solid #dcdde0;border-radius:999px;padding:2px 8px;color:#5c6068}.mk-pills b{color:#121316}
+.mk-t{width:100%;border-collapse:collapse}.mk-t td,.mk-t th{padding:6px 4px;border-bottom:1px solid #e3e4e6;text-align:left;font-size:13px}.mk-t td:not(:first-child),.mk-t th:not(:first-child){text-align:right;font-family:"Chakra Petch",sans-serif;font-weight:600}.mk-t th{font-weight:500;color:#5c6068;font-family:Inter,sans-serif!important;font-size:12px}
+.mk-sc{margin-top:12px}
+.mk-bar{display:grid;grid-template-columns:3.5em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:8px 0;font-weight:600}.mk-bar i{height:12px;border-radius:6px;background:#e3e4e6;overflow:hidden}.mk-bar b{display:block;height:100%;background:#3a5568}.mk-bar.lead b{background:#ff4655}.mk-bar span:last-child{text-align:right}
+.tool.wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}.tool.wide .shot{padding:24px}
+@media(max-width:900px){.tool.wide{grid-template-columns:minmax(0,1fr)}.tool.wide .shot{padding:0 24px 24px}}
+.mk-pr{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 10px;margin-top:12px;font-size:13px}.mk-pr b{font-weight:600}
+.mk-note{margin:10px 0 0;font-size:11px;color:#5c6068;text-align:right}
+.tag{display:inline-block;font-size:13px;color:var(--steel);border:1px solid #33414b;border-radius:999px;padding:2px 10px;margin-bottom:12px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:28px;counter-reset:s}
+.steps div{border-top:2px solid var(--red);padding-top:16px}
+.steps div::before{counter-increment:s;content:counter(s);font:700 44px "Chakra Petch",sans-serif;color:var(--red);display:block;line-height:1;margin-bottom:8px}
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 32px;margin-top:28px}
+.feats div{padding-left:16px;border-left:2px solid #33414b}
+.dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.card .btn{margin-top:auto;align-self:flex-start}
+.card ol{margin:0;padding-left:20px;color:var(--mute)}
+.small{font-size:14px;color:var(--mute)}
+.faq details{border-bottom:1px solid var(--line);padding:16px 0}
+.faq summary{cursor:pointer;font-weight:600;font-size:17px;min-height:28px}
+.faq details p{margin:10px 0 0;color:var(--mute)}
+footer{border-top:1px solid var(--line);padding:32px 0;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:900px){.conv,.tools{grid-template-columns:minmax(0,1fr)}.steps,.feats,.dl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.form>div:first-child{grid-column:span 2}}
+
+.crumb{font-size:14px;color:var(--mute);margin-bottom:14px}.crumb a{color:var(--steel)}
+.gh{padding:clamp(36px,6vw,72px) 0 clamp(28px,4vw,48px)}
+.tbl{width:100%;border-collapse:collapse;margin-top:18px;font-size:15px}
+.tbl th,.tbl td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl thead th{color:var(--mute);font-weight:500;font-size:13px}
+.tbl td{font-family:"Chakra Petch",sans-serif;font-weight:600}
+.tblwrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:4px 16px}
+.ratios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;margin-top:18px}
+.ratios div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.ratios b{font-family:"Chakra Petch",sans-serif}
+.glinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.glinks a{text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;font-size:15px}
+.glinks a:hover{border-color:var(--red)}
+.glinks a[aria-current]{border-color:var(--red);color:var(--red)}
+.weights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.weights div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.weights b{display:block;font:700 30px "Chakra Petch",sans-serif;color:var(--red)}
+@media(max-width:560px){.tbl{font-size:13px}.tbl th,.tbl td{padding:10px 5px}.tblwrap{padding:4px 8px}}
+@media(max-width:700px){.ratios{grid-template-columns:minmax(0,1fr)}.weights{grid-template-columns:minmax(0,1fr)}}
+
+.phonecard{background:var(--panel);border:1px solid var(--red);border-radius:16px;padding:18px 20px;text-align:left;max-width:640px;margin:22px auto 0}
+.phonecard .acts{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 8px}
+.phonecard .acts .btn{min-height:44px;padding:0 16px}
+body.phone .pc-only{display:none!important}
+</style>
+<!--GC-->
+</head>
+<body>
+
+<nav>
+ <div class="wrap">
+  <a class="logo" href="./"><img src="icon.svg" width="30" height="30" alt="">SensDial</a>
+  <div class="links"><a href="./#tools">Tools</a><a href="./#games">All games</a><a href="patch-notes.html">Patch notes</a><a class="btn red pc-only" href="app.html?game=apex">Find my sens</a></div>
+ </div>
+</nav>
+
+<header class="gh">
+ <div class="wrap">
+  <div class="crumb"><a href="./">SensDial</a> › Apex Legends</div>
+  <h1>Find your perfect Apex Legends sensitivity</h1>
+  <p class="mute" style="font-size:18px">SensDial is a free aim test that runs in your browser. It puts you through flicks, micro-adjusts and tracking at hidden sensitivities, measures every movement, and recommends the Apex Legends sens you actually aim best with. No download or account needed.</p>
+  <div class="cta" style="justify-content:flex-start">
+   <a class="btn red pc-only" href="app.html?game=apex">Find my Apex Legends sens</a>
+   <a class="btn pc-only" href="app.html?game=apex#scorer">Compare two sens values</a>
+   <a class="btn" href="#convert">Convert my sens</a>
+  </div>
+  <div class="phonecard" data-phonecard data-url="https://officialgbnbhg.github.io/SensDial/app.html?game=apex" hidden>
+   <strong>You're on a phone.</strong> The SensDial test measures real mouse movement, so it needs a computer and the mouse you game with. Send yourself the link for later:
+   <div class="acts"><button class="btn red" data-ph="share">Send to my PC</button><button class="btn" data-ph="email">Email it to me</button><button class="btn" data-ph="copy">Copy link</button></div>
+   <span class="small">The Apex Legends converter and sens table below work on your phone.</span>
+  </div>
+ </div>
+</header>
+
+<section class="band alt" id="convert">
+ <div class="wrap conv">
+  <div>
+   <h2>Convert your Apex Legends sens</h2>
+   <p class="mute">Enter your Apex Legends sens and mouse DPI to get the same feel in every other game. SensDial matches cm/360, how far your mouse travels for a full turn, so your muscle memory carries over exactly.</p>
+   <div class="form">
+    <div><label for="cg">Converting from</label><select id="cg"></select></div>
+    <div><label for="cs">Sens</label><input id="cs" type="number" step="0.01" min="0.001" inputmode="decimal"></div>
+    <div><label for="cd">Mouse DPI</label><input id="cd" type="number" step="50" min="100" value="800" inputmode="numeric"></div>
+   </div>
+   <p class="small" id="cnote" style="margin-top:12px">Switching games keeps your feel: the sens converts with it. Click any game on the right to convert from that value instead.</p>
+   
+  </div>
+  <div class="out" id="cout" aria-live="polite"></div>
+ </div>
+</section>
+
+<section class="band" id="table">
+ <div class="wrap">
+  <h2>Apex Legends sens for every DPI</h2>
+  <p class="mute">Know the cm/360 you like? Find the Apex Legends sens for your DPI. A lower cm/360 is a faster sens: you move your mouse less for a full turn.</p>
+  <div class="tblwrap"><table class="tbl"><thead><tr><th>cm/360</th><th>400 DPI</th><th>800 DPI</th><th>1600 DPI</th><th>3200 DPI</th></tr></thead><tbody><tr><td>20 cm</td><td>5.20</td><td>2.60</td><td>1.30</td><td>0.65</td></tr><tr><td>25 cm</td><td>4.16</td><td>2.08</td><td>1.04</td><td>0.52</td></tr><tr><td>30 cm</td><td>3.46</td><td>1.73</td><td>0.87</td><td>0.43</td></tr><tr><td>35 cm</td><td>2.97</td><td>1.48</td><td>0.74</td><td>0.37</td></tr><tr><td>40 cm</td><td>2.60</td><td>1.30</td><td>0.65</td><td>0.32</td></tr><tr><td>50 cm</td><td>2.08</td><td>1.04</td><td>0.52</td><td>0.26</td></tr><tr><td>60 cm</td><td>1.73</td><td>0.87</td><td>0.43</td><td>0.22</td></tr></tbody></table></div>
+  <h2 style="margin-top:48px">Quick Apex Legends conversions</h2>
+  <p class="mute">Multiply your Apex Legends sens by these numbers to get the same feel in another game at the same DPI.</p>
+  <div class="ratios"><div><span>Apex Legends → Valorant</span><b>× 0.3143</b></div><div><span>Apex Legends → CS2</span><b>× 1</b></div><div><span>Apex Legends → Call of Duty</span><b>× 3.333</b></div><div><span>Apex Legends → Fortnite</span><b>× 3.96</b></div><div><span>Apex Legends → Overwatch 2</span><b>× 3.333</b></div><div><span>Apex Legends → Marvel Rivals</span><b>× 1.257</b></div><div><span>Apex Legends → Rainbow Six Siege</span><b>× 3.84</b></div><div><span>Apex Legends → The Finals</span><b>× 22</b></div><div><span>Apex Legends → Deadlock</span><b>× 0.5</b></div><div><span>Apex Legends → Rust</span><b>× 0.1956</b></div></div>
+ </div>
+</section>
+
+<section class="band alt" id="how">
+ <div class="wrap">
+  <h2>How SensDial tests for Apex Legends</h2>
+  <p class="mute">The test plays you through five sets at different sensitivities without telling you which is which, so you can't play to a number. Each set has flicks, micro-adjusts and tracking. For Apex Legends, the targets are larger targets spread wider across the screen, like the fights in a fast-paced or hero shooter.</p>
+  <p class="mute">Enter the Field of View number from your Apex settings (default 70, most players use 90 to 110). Apex measures FOV on a 4:3 base, and SensDial converts it for you.</p>
+  <div class="weights"><div><b>35%</b>Flicks: fast moves to a new target</div><div><b>15%</b>Micro-adjusts: small corrections onto nearby targets</div><div><b>50%</b>Tracking: staying on a moving target</div></div>
+  <p class="small" style="margin-top:14px">How much each part counts towards your Apex Legends recommendation.</p>
+  <div class="cta pc-only" style="justify-content:flex-start"><a class="btn red" href="app.html?game=apex">Start the Apex Legends test</a></div>
+ </div>
+</section>
+
+<section class="band faq" id="faq">
+ <div class="wrap">
+  <h2>Apex Legends sensitivity questions</h2>
+  <details><summary>What's a good Apex Legends sensitivity?</summary><p>There's no single best number: it depends on your DPI, your mousepad space and how you aim. That's why SensDial tests you instead of copying someone else's settings. As a reference point, 1.15 at 800 DPI is about 45 cm per 360° turn, which is in the middle of what most players use.</p></details>
+  <details><summary>What is eDPI in Apex Legends?</summary><p>eDPI is your in-game sens multiplied by your mouse DPI. For example, 1.15 at 800 DPI is an eDPI of 924. It's handy for comparing Apex Legends players with each other, but it only works within the same game. To compare across games, use cm/360 instead, like the converter above.</p></details>
+  <details><summary>How do I convert my sens from another game to Apex Legends?</summary><p>Pick your old game in the converter above, enter that sens and your DPI, and read off the Apex Legends value. The conversion keeps your cm/360 identical, so the same hand movement turns you the same distance.</p></details>
+  <details><summary>Do I need to download anything?</summary><p>No. SensDial runs in your browser on a computer with a mouse. You can also install it as an app or download a single file to play offline. Chrome or Edge give the most accurate results because they read raw mouse input.</p></details>
+ </div>
+</section>
+
+<section class="band alt" id="games">
+ <div class="wrap">
+  <h2>Other games</h2>
+  <div class="glinks"><a href="valorant-sensitivity.html">Valorant</a><a href="cs2-sensitivity.html">CS2</a><a href="call-of-duty-sensitivity.html">Call of Duty</a><a href="fortnite-sensitivity.html">Fortnite</a><a href="apex-legends-sensitivity.html" aria-current=page>Apex Legends</a><a href="overwatch-2-sensitivity.html">Overwatch 2</a><a href="marvel-rivals-sensitivity.html">Marvel Rivals</a><a href="rainbow-six-siege-sensitivity.html">Rainbow Six Siege</a><a href="the-finals-sensitivity.html">The Finals</a><a href="deadlock-sensitivity.html">Deadlock</a><a href="rust-sensitivity.html">Rust</a></div>
+ </div>
+</section>
+
+<footer>
+ <div class="wrap"><span>SensDial · <a href="./">Home</a> · <a href="patch-notes.html">Patch notes</a> · <a href="https://github.com/officialgbnbhg/SensDial/issues/new" target="_blank" rel="noopener">Send feedback</a> · <a href="https://ko-fi.com/officialgb" target="_blank" rel="noopener">Support on Ko-fi</a></span><span>Free and open source</span></div>
+</footer>
+<script>
+{
+const GAMES={"val":{"n":"Valorant","yaw":0.07,"dp":3},"cs2":{"n":"CS2","yaw":0.022,"dp":3},"cod":{"n":"Call of Duty","yaw":0.0066,"dp":2},"fn":{"n":"Fortnite","yaw":0.005555,"dp":1,"u":"%"},"apex":{"n":"Apex Legends","yaw":0.022,"dp":2},"ow2":{"n":"Overwatch 2","yaw":0.0066,"dp":2},"mr":{"n":"Marvel Rivals","yaw":0.0175,"dp":2},"r6":{"n":"Rainbow Six Siege","yaw":0.00572957795,"dp":1},"finals":{"n":"The Finals","yaw":0.001,"dp":1},"dl":{"n":"Deadlock","yaw":0.044,"dp":3},"rust":{"n":"Rust","yaw":0.1125,"dp":3}};
+const $=id=>document.getElementById(id);
+$('cg').innerHTML=Object.entries(GAMES).map(([k,g])=>`<option value="${k}">${g.n}</option>`).join('');$('cg').value='apex';$('cs').value='1.15';
+let prevG=$('cg').value,exact=null;
+const shown=(v,x)=>+v.toFixed(x.dp);
+const curSens=()=>{const t=parseFloat($('cs').value);return exact&&exact.g===$('cg').value&&t===exact.shown?exact.v:t};
+function setSource(k,v,note){const x=GAMES[k];$('cg').value=k;prevG=k;exact={g:k,v,shown:shown(v,x)};$('cs').value=exact.shown;$('cs').step=x.dp>=3?0.001:x.dp===2?0.01:0.1;conv();if(note)$('cnote').textContent=note}
+function conv(){const g=GAMES[$('cg').value],s=curSens(),d=parseFloat($('cd').value);
+ if(!(s>0&&d>0)){$('cout').innerHTML='<div class="cm">Enter a sens and DPI.</div>';return}
+ const cm=360/(g.yaw*s*d)*2.54;
+ $('cout').innerHTML=Object.entries(GAMES).map(([k,x])=>{const v=s*g.yaw/x.yaw,me=x===g;return`<button type="button" class="row" data-g="${k}" data-v="${v}" aria-pressed="${me}"${me?' aria-label="'+x.n+', the game you are converting from"':' aria-label="Convert from '+x.n+' at '+v.toFixed(x.dp)+(x.u||'')+'"'}><span>${x.n}${me?'':'<span class="use">use this</span>'}</span><span class="num"${me?' style="color:var(--red)"':''}>${v.toFixed(x.dp)}${x.u||''}</span></button>`}).join('')+`<div class="cm">All of these are <b class="num">${cm.toFixed(1)} cm</b> per 360° at ${d} DPI</div>`}
+$('cg').addEventListener('change',()=>{const ng=$('cg').value,old=GAMES[prevG],s=curSens();
+ if(ng!==prevG&&s>0){const v=s*old.yaw/GAMES[ng].yaw;setSource(ng,v,`Kept your feel: ${s.toFixed(old.dp)}${old.u||''} in ${old.n} is ${v.toFixed(GAMES[ng].dp)}${GAMES[ng].u||''} in ${GAMES[ng].n}. Type a new number to start fresh.`)}else{prevG=ng;conv()}});
+const NOTE0=$('cnote').textContent;$('cs').addEventListener('input',()=>{exact=null;$('cnote').textContent=NOTE0;conv()});$('cd').addEventListener('input',conv);
+$('cout').addEventListener('click',e=>{const b=e.target.closest('button.row');if(!b||b.getAttribute('aria-pressed')==='true')return;
+ const k=b.dataset.g,from=GAMES[$('cg').value],s=curSens();setSource(k,+b.dataset.v,`Now converting from ${GAMES[k].n}. Same feel as ${s.toFixed(from.dp)}${from.u||''} in ${from.n}.`);
+ const nb=$('cout').querySelector(`button[data-g="${k}"]`);if(nb)nb.focus({preventScroll:true})});
+conv();
+}
+</script>
+<script>
+(()=>{const phone=matchMedia('(pointer: coarse)').matches&&!matchMedia('(any-pointer: fine)').matches;if(!phone)return;
+ document.body.classList.add('phone');
+ for(const card of document.querySelectorAll('[data-phonecard]')){card.hidden=false;const url=card.dataset.url||location.href.split('#')[0];
+  const sh=card.querySelector('[data-ph=share]');if(!navigator.share&&sh){sh.remove();const em=card.querySelector('[data-ph=email]');if(em)em.classList.add('red')}
+  card.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(!b)return;const k=b.dataset.ph;
+   if(k==='share')navigator.share({title:'SensDial',text:'Open this on my PC to find my perfect mouse sensitivity',url}).catch(()=>{});
+   else if(k==='email')location.href='mailto:?subject='+encodeURIComponent('SensDial: open this on my PC')+'&body='+encodeURIComponent('Find your perfect mouse sensitivity: '+url);
+   else if(k==='copy'){const done=()=>{b.textContent='Link copied';setTimeout(()=>b.textContent='Copy link',2000)};
+    if(navigator.clipboard)navigator.clipboard.writeText(url).then(done,()=>prompt('Copy this link:',url));else prompt('Copy this link:',url)}})}})();
+</script>
+</body>
+</html>

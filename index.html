@@ -103,14 +103,21 @@ footer{border-top:1px solid var(--line);padding:32px 0;color:var(--mute);font-si
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media(max-width:900px){.conv,.tools{grid-template-columns:minmax(0,1fr)}.steps,.feats,.dl{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.form>div:first-child{grid-column:span 2}}
+
+.phonecard{background:var(--panel);border:1px solid var(--red);border-radius:16px;padding:18px 20px;text-align:left;max-width:640px;margin:22px auto 0}
+.phonecard .acts{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 8px}
+.phonecard .acts .btn{min-height:44px;padding:0 16px}
+body.phone .pc-only{display:none!important}
+.glinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.glinks a{text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;font-size:15px}.glinks a:hover{border-color:var(--red)}
 </style>
+<!--GC-->
 </head>
 <body>
 
 <nav>
  <div class="wrap">
   <a class="logo" href="./"><img src="icon.svg" width="30" height="30" alt="">SensDial</a>
-  <div class="links"><a href="#tools">Tools</a><a href="#how">How it works</a><a href="#download">Download</a><a href="#faq">FAQ</a><a href="patch-notes.html">Patch notes</a><a class="btn red" href="app.html">Play now</a></div>
+  <div class="links"><a href="#tools">Tools</a><a href="#how">How it works</a><a href="#download">Download</a><a href="#games">Games</a><a href="#faq">FAQ</a><a href="patch-notes.html">Patch notes</a><a class="btn red pc-only" href="app.html">Play now</a></div>
  </div>
 </nav>
 
@@ -119,9 +126,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
   <h1>Find your perfect sens.<br>Then prove it.</h1>
   <p class="mute">SensDial runs you through flicks, micro-adjusts and tracking at hidden sensitivities, measures every movement, and tells you which sens you actually aim best with. Then score any sens head to head.</p>
   <div class="cta">
-   <a class="btn red" href="app.html">Play in your browser</a>
-   <button class="btn" id="installBtn" hidden>Install the app</button>
-   <a class="btn" href="#download">Download</a>
+   <a class="btn red pc-only" href="app.html">Play in your browser</a>
+   <button class="btn pc-only" id="installBtn" hidden>Install the app</button>
+   <a class="btn pc-only" href="#download">Download</a>
+  </div>
+  <div class="phonecard" data-phonecard data-url="https://officialgbnbhg.github.io/SensDial/" hidden>
+   <strong>You're on a phone.</strong> The SensDial test measures real mouse movement, so it needs a computer and the mouse you game with. Send yourself the link for later:
+   <div class="acts"><button class="btn red" data-ph="share">Send to my PC</button><button class="btn" data-ph="email">Email it to me</button><button class="btn" data-ph="copy">Copy link</button></div>
+   <span class="small">Meanwhile, the <a href="#convert">sens converter</a> and the <a href="#games">game guides</a> work on your phone.</span>
   </div>
   <div class="meta">Free · No sign-up · 11 games: Valorant, CS2, Call of Duty, Fortnite, Apex Legends, Overwatch 2, Marvel Rivals, Rainbow Six Siege, The Finals, Deadlock and Rust</div>
   <a class="meta" href="patch-notes.html" style="display:inline-block;margin-top:8px;color:var(--steel)">Now called SensDial: same app, new name and address →</a>
@@ -220,17 +232,35 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
   <h2>Questions</h2>
   <details><summary>Is it free?</summary><p>Yes. No ads, no account, no sign-up.</p></details>
   <details><summary>Does it work on Mac and Linux?</summary><p>Yes, in any modern desktop browser. Chrome and Edge are best because they can read raw mouse input; in other browsers, turn off mouse acceleration in your system settings.</p></details>
-  <details><summary>Can I use it on a phone or controller?</summary><p>No. It measures real mouse movement, so it needs a computer and a mouse.</p></details>
+  <details><summary>Can I use it on a phone or controller?</summary><p>The test can't, because it measures real mouse movement, so it needs a computer and a mouse. On your phone you can still use the sens converter and the game guides, and send yourself the link to open later on your PC.</p></details>
   <details><summary>How accurate is the recommendation?</summary><p>It's a strong starting point, not gospel. Warm up first, use fullscreen, and run it on two different days. If the results agree, you've found your range. Then use the scorer to compare nearby values.</p></details>
   <details><summary>Where is my data stored?</summary><p>Only in your browser on your computer. Nothing is uploaded. Use "Your data → Create backup" in the app to move it to another computer.</p></details>
   <details><summary>Which games are supported?</summary><p>Valorant, CS2, Call of Duty (Black Ops 6, MW3, Warzone), Fortnite, Apex Legends, Overwatch 2, Marvel Rivals, Rainbow Six Siege, The Finals, Deadlock and Rust. Conversions keep your cm/360 identical and are for hipfire. Rainbow Six Siege assumes the default sensitivity multiplier (0.02). Marvel Rivals and Rust use widely used conversions (Rust's is exact at its default 75 FOV); double-check them in game.</p></details>
  </div>
 </section>
 
-<footer>
- <div class="wrap"><span>SensDial v1.11.1 · <a href="patch-notes.html">Patch notes</a> · <a href="https://github.com/officialgbnbhg/SensDial/issues/new" target="_blank" rel="noopener">Send feedback</a> · <a href="https://ko-fi.com/officialgb" target="_blank" rel="noopener">Support on Ko-fi</a></span><span>Made for players who want the right number, not a guess.</span></div>
-</footer>
+<section class="band" id="games">
+ <div class="wrap">
+  <h2>Sens guides for every game</h2>
+  <p class="mute">A converter, a sens table for every DPI and how SensDial tests each game.</p>
+  <div class="glinks"><a href="valorant-sensitivity.html">Valorant</a><a href="cs2-sensitivity.html">CS2</a><a href="call-of-duty-sensitivity.html">Call of Duty</a><a href="fortnite-sensitivity.html">Fortnite</a><a href="apex-legends-sensitivity.html">Apex Legends</a><a href="overwatch-2-sensitivity.html">Overwatch 2</a><a href="marvel-rivals-sensitivity.html">Marvel Rivals</a><a href="rainbow-six-siege-sensitivity.html">Rainbow Six Siege</a><a href="the-finals-sensitivity.html">The Finals</a><a href="deadlock-sensitivity.html">Deadlock</a><a href="rust-sensitivity.html">Rust</a></div>
+ </div>
+</section>
 
+<footer>
+ <div class="wrap"><span>SensDial v1.12 · <a href="patch-notes.html">Patch notes</a> · <a href="https://github.com/officialgbnbhg/SensDial/issues/new" target="_blank" rel="noopener">Send feedback</a> · <a href="https://ko-fi.com/officialgb" target="_blank" rel="noopener">Support on Ko-fi</a></span><span>Made for players who want the right number, not a guess.</span></div>
+</footer>
+<script>
+(()=>{const phone=matchMedia('(pointer: coarse)').matches&&!matchMedia('(any-pointer: fine)').matches;if(!phone)return;
+ document.body.classList.add('phone');
+ for(const card of document.querySelectorAll('[data-phonecard]')){card.hidden=false;const url=card.dataset.url||location.href.split('#')[0];
+  const sh=card.querySelector('[data-ph=share]');if(!navigator.share&&sh){sh.remove();const em=card.querySelector('[data-ph=email]');if(em)em.classList.add('red')}
+  card.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(!b)return;const k=b.dataset.ph;
+   if(k==='share')navigator.share({title:'SensDial',text:'Open this on my PC to find my perfect mouse sensitivity',url}).catch(()=>{});
+   else if(k==='email')location.href='mailto:?subject='+encodeURIComponent('SensDial: open this on my PC')+'&body='+encodeURIComponent('Find your perfect mouse sensitivity: '+url);
+   else if(k==='copy'){const done=()=>{b.textContent='Link copied';setTimeout(()=>b.textContent='Copy link',2000)};
+    if(navigator.clipboard)navigator.clipboard.writeText(url).then(done,()=>prompt('Copy this link:',url));else prompt('Copy this link:',url)}})}})();
+</script>
 <script>
 {
 const GAMES={val:{n:'Valorant',yaw:0.07,dp:3},cs2:{n:'CS2',yaw:0.022,dp:3},cod:{n:'Call of Duty',yaw:0.0066,dp:2},fn:{n:'Fortnite',yaw:0.005555,dp:1,u:'%'},apex:{n:'Apex Legends',yaw:0.022,dp:2},ow2:{n:'Overwatch 2',yaw:0.0066,dp:2},mr:{n:'Marvel Rivals',yaw:0.0175,dp:2},r6:{n:'Rainbow Six Siege',yaw:0.00572957795,dp:1},finals:{n:'The Finals',yaw:0.001,dp:1},dl:{n:'Deadlock',yaw:0.044,dp:3},rust:{n:'Rust',yaw:0.1125,dp:3}};

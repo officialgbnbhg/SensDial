@@ -4,6 +4,11 @@ SensDial was called Sens Lab until v1.8 and briefly TrueSens until v1.9.
 
 Every update, newest first. Also on the site: https://officialgbnbhg.github.io/SensDial/patch-notes.html
 
+## v1.12: Game guides and a better phone experience (December 2, 2026)
+- New guide page for each of the 11 games (`*-sensitivity.html`): converter, sens table for common DPIs, quick conversion multipliers, and how SensDial tests that game. Linked from the home page and added to the sitemap.
+- `app.html?game=<id>` opens the app with that game selected in the Sens finder, Sens scorer and Practice.
+- Phones: a clear "needs a computer and mouse" card with Send to my PC (share), Email it to me and Copy link, on the home page, the guides and the app. The converter and guides work on phones.
+
 ## v1.11.1: Update alerts for the downloaded app (December 2, 2026)
 - The downloaded SensDial.html checks version.json on the site when opened online and shows a banner with a download link and patch notes when a newer version exists. It can be hidden until the next update.
 - The installed app and the website already update automatically.
