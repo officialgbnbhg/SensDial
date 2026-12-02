@@ -1,6 +1,6 @@
 # SensDial
 
-Find and compare your mouse sensitivity for Valorant, CS2, Call of Duty, Fortnite, Apex Legends, Overwatch 2, Marvel Rivals, Rainbow Six Siege, The Finals, Deadlock, Rust and Destiny 2.
+Find and compare your mouse sensitivity for Valorant, CS2, Call of Duty, Fortnite, Apex Legends, Overwatch 2, Marvel Rivals, Rainbow Six Siege, The Finals, Deadlock, Rust, Destiny 2 and Arena Breakout: Infinite.
 
 _Formerly Sens Lab (and briefly TrueSens). Renamed because other sensitivity tools already use those names._
 
