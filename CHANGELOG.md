@@ -4,6 +4,11 @@ SensDial was called Sens Lab until v1.8 and briefly TrueSens until v1.9.
 
 Every update, newest first. Also on the site: https://officialgbnbhg.github.io/SensDial/patch-notes.html
 
+## v1.13: Destiny 2 added (December 2, 2026)
+- Destiny 2 in the Sens finder, Sens scorer, Practice and converter (12 games). Sens scale 0.0066 (same as Overwatch 2 and Call of Duty), standard target profile, weights 40% flicks / 20% micro-adjusts / 40% tracking.
+- Field of view: horizontal, 55 to 105, default 85. First-person view is drawn at 96% of the configured value to match the game.
+- New destiny-2-sensitivity.html guide page, added to the home page and sitemap.
+
 ## v1.12: Game guides and a better phone experience (December 2, 2026)
 - New guide page for each of the 11 games (`*-sensitivity.html`): converter, sens table for common DPIs, quick conversion multipliers, and how SensDial tests that game. Linked from the home page and added to the sitemap.
 - `app.html?game=<id>` opens the app with that game selected in the Sens finder, Sens scorer and Practice.

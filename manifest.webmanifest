@@ -1,7 +1,7 @@
 {
  "name": "SensDial",
  "short_name": "SensDial",
- "description": "Find and compare your mouse sensitivity for Valorant, CS2, Call of Duty, Fortnite, Apex Legends, Overwatch 2, Marvel Rivals, Rainbow Six Siege, The Finals, Deadlock and Rust.",
+ "description": "Find and compare your mouse sensitivity for Valorant, CS2, Call of Duty, Fortnite, Apex Legends, Overwatch 2, Marvel Rivals, Rainbow Six Siege, The Finals, Deadlock, Rust and Destiny 2.",
  "start_url": "app.html",
  "scope": "./",
  "display": "standalone",
