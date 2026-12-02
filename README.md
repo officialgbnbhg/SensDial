@@ -11,7 +11,7 @@ _Formerly Sens Lab (and briefly TrueSens). Renamed because other sensitivity too
 - **Practice:** an endless range at any sens to warm up or get used to a new sens, with live stats and a summary of each session.
 - Works in Chrome or Edge on a computer with a mouse. Install it as an app from the site, or download the single-file version to play offline.
 
-Everything runs in your browser. No accounts, nothing uploaded.
+Everything runs in your browser. No accounts, and your results never leave it. The website counts page visits with [GoatCounter](https://www.goatcounter.com/) (no cookies, no personal data); downloaded copies don't count anything.
 
 **What's new:** see the [patch notes](https://officialgbnbhg.github.io/SensDial/patch-notes.html) or [CHANGELOG.md](CHANGELOG.md).
 
@@ -23,4 +23,4 @@ Everything runs in your browser. No accounts, nothing uploaded.
 - `manifest.webmanifest`, `sw.js`, `icon.svg`: make it installable and offline-capable
 - `version.json`: the latest version number; downloaded copies check it to offer updates
 
-For every release, set the new version in `version.json` and `VER` in `app.html`. If you change `app.html` or `index.html`, also bump `CACHE` in `sw.js` (for example `sensdial-v17`) so installed copies update.
+For every release, set the new version in `version.json` and `VER` in `app.html`. If you change `app.html` or `index.html`, also bump `CACHE` in `sw.js` (for example `sensdial-v18`) so installed copies update.

@@ -4,6 +4,10 @@ SensDial was called Sens Lab until v1.8 and briefly TrueSens until v1.9.
 
 Every update, newest first. Also on the site: https://officialgbnbhg.github.io/SensDial/patch-notes.html
 
+## v1.13.1: Privacy-friendly visit counter (December 2, 2026)
+- The website counts page visits with GoatCounter (sensdial.goatcounter.com): no cookies, no personal data. It only loads over https, so downloaded copies and other copies of the app don't count anything.
+- Results, scores and settings still stay in the browser. FAQ and README updated to say so.
+
 ## v1.13: Destiny 2 added (December 2, 2026)
 - Destiny 2 in the Sens finder, Sens scorer, Practice and converter (12 games). Sens scale 0.0066 (same as Overwatch 2 and Call of Duty), standard target profile, weights 40% flicks / 20% micro-adjusts / 40% tracking.
 - Field of view: horizontal, 55 to 105, default 85. First-person view is drawn at 96% of the configured value to match the game.
