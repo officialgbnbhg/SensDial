@@ -76,6 +76,7 @@ input[type=color]{padding:4px;cursor:pointer}
 .help details{border-bottom:1px solid var(--line);padding:12px 0}.help summary{cursor:pointer;font-weight:600;min-height:28px}
 .help textarea{width:100%;min-height:90px;font:13px ui-monospace,Menlo,Consolas,monospace;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .rng{font-size:16px;color:var(--mute);margin-top:6px}.rng b{color:var(--ink);font-weight:600}
+#updBar{display:flex;gap:8px 16px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 44px 10px 16px;background:var(--red);color:#fff;font-weight:600;font-size:15px;position:relative;z-index:60}#updBar a{color:#fff;text-decoration:underline;text-underline-offset:3px}#updBar button{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font-size:18px;min-height:0;padding:6px 10px;cursor:pointer}
 .warnbox{border:1px solid #e0b34a;background:light-dark(#fff8e6,#2a2414);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45}
 .combo .big{font-size:44px}
 body:not(.det) .detonly{display:none}
@@ -345,7 +346,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <p class="tiny" id="bkMsg" aria-live="polite"></p>
  </div>
 </section>
-<footer><div class="wrap">SensDial v1.11 · <a href="https://officialgbnbhg.github.io/SensDial/patch-notes.html" target="_blank" rel="noopener">Patch notes</a> · <a href="#" data-fb="footer" target="_blank" rel="noopener">Send feedback</a><a href="#" data-kofi hidden target="_blank" rel="noopener"> · Support on Ko-fi</a> · conversions keep your cm/360 the same across games · data stays in your browser</div></footer>
+<footer><div class="wrap">SensDial v1.11.1 · <a href="https://officialgbnbhg.github.io/SensDial/patch-notes.html" target="_blank" rel="noopener">Patch notes</a> · <a href="#" data-fb="footer" target="_blank" rel="noopener">Send feedback</a><a href="#" data-kofi hidden target="_blank" rel="noopener"> · Support on Ko-fi</a> · conversions keep your cm/360 the same across games · data stays in your browser</div></footer>
 
 <script>
 {
@@ -834,7 +835,7 @@ function refineAt(gid,dpi,mouse,rec){const G=GAMES[gid]||GAMES.val;cfg.game=gid;
 $('refine').onclick=()=>{if(!result)return;refineAt(result.gid,result.dpi,result.mouse,result.rec)};
 
 let saved=store.get('flickRuns',[]);
-const pack=r=>({fov:r.fov,prof:r.prof,lo:r.lo,hi:r.hi,hw:r.hw,sig:r.sig,raw:r.raw,ver:'1.11',fconf:r.fconf,agree:r.agree,sc:r.sc,skipped:r.skipped,mlf:r.mlf,mqf:r.mqf,tqf:r.tqf,gid:r.gid,dpi:r.dpi,mouse:r.mouse,d:r.d,lf:r.lf,qf:r.qf,x0:r.x0,xb:r.xb,xm:r.xm,rec:r.rec,conf:r.conf,edge:r.edge,over:r.over,under:r.under,mt:r.mt,acc:r.acc,drift:r.drift,
+const pack=r=>({fov:r.fov,prof:r.prof,lo:r.lo,hi:r.hi,hw:r.hw,sig:r.sig,raw:r.raw,ver:'1.11.1',fconf:r.fconf,agree:r.agree,sc:r.sc,skipped:r.skipped,mlf:r.mlf,mqf:r.mqf,tqf:r.tqf,gid:r.gid,dpi:r.dpi,mouse:r.mouse,d:r.d,lf:r.lf,qf:r.qf,x0:r.x0,xb:r.xb,xm:r.xm,rec:r.rec,conf:r.conf,edge:r.edge,over:r.over,under:r.under,mt:r.mt,acc:r.acc,drift:r.drift,
  bs:r.bs.map(b=>({sens:b.sens,x:b.x,os:b.os,eff:b.eff,acc:b.acc,over:b.over,under:b.under,on:b.on,bal:b.bal,mos:b.mos,meff:b.meff,macc:b.macc,ton:b.ton,terr:b.terr,tbias:b.tbias})),
  all:r.all.map(f=>({k:f.k,os:+f.os.toFixed(2),rel:+f.rel.toFixed(2),perp:+f.perp.toFixed(2),mt:Math.round(f.mt),miss:f.miss,hit:f.hit,cls:f.cls}))});
 const unpack=(s)=>({...s.full,G:GAMES[s.full.gid]||GAMES.val,savedId:s.id});
@@ -1079,7 +1080,17 @@ if(window.matchMedia&&matchMedia('(pointer: coarse)').matches&&!matchMedia('(any
 document.addEventListener('pointerlockerror',()=>{$('status').textContent='Your browser blocked mouse capture. Click inside the range again; if it keeps failing, open SensDial in its own browser tab.'});
 $('quit').onclick=()=>{if(runMode==='practice'&&running()){prEnd();return}phase='idle';tg=null;blocks=[];bi=0;si=0;fi=0;pausedAt=0;try{document.exitPointerLock()}catch(e){}exitFS()};
 setInterval(()=>{$('quit').hidden=!(phase==='play'||phase==='ready'||phase==='paused');const qt=runMode==='practice'?'End session':'Quit run';if($('quit').textContent!==qt)$('quit').textContent=qt},250);
-const SITE='https://officialgbnbhg.github.io/SensDial/',VER='1.11',KOFI='https://ko-fi.com/officialgb';
+const SITE='https://officialgbnbhg.github.io/SensDial/',VER='1.11.1',KOFI='https://ko-fi.com/officialgb';
+// ---- update check: only the downloaded single-file copy (the installed app and the site update by themselves)
+const verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
+async function checkUpdate(){
+ if(location.protocol!=='file:')return;
+ try{const r=await fetch((window.__updURL||SITE+'version.json')+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+  const j=await r.json(),nv=String(j.version||'');if(!/^\d+(\.\d+)*$/.test(nv)||verCmp(nv,VER)<=0||store.get('updDismiss','')===nv)return;
+  const bar=document.createElement('div');bar.id='updBar';bar.setAttribute('role','status');
+  bar.innerHTML=`<span>SensDial v${esc(nv)} is out. You have v${esc(VER)}.</span><a href="${SITE}#download" target="_blank" rel="noopener">Download the update</a><a href="${SITE}patch-notes.html" target="_blank" rel="noopener">What's new</a><button type="button" aria-label="Hide until the next update">✕</button>`;
+  bar.querySelector('button').onclick=()=>{store.set('updDismiss',nv);bar.remove()};document.body.prepend(bar)}catch(e){}}
+setTimeout(checkUpdate,1200);
 // ---- share cards
 async function cardPNG(o){
  try{await Promise.all([document.fonts.load('700 120px "Chakra Petch"'),document.fonts.load('600 30px "Chakra Petch"'),document.fonts.load('500 26px Inter')])}catch(e){}

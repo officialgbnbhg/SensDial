@@ -20,5 +20,6 @@ Everything runs in your browser. No accounts, nothing uploaded.
 - `app.html`: the app (also the offline download)
 - `patch-notes.html`, `CHANGELOG.md`: patch notes for every update
 - `manifest.webmanifest`, `sw.js`, `icon.svg`: make it installable and offline-capable
+- `version.json`: the latest version number; downloaded copies check it to offer updates
 
-If you change `app.html` or `index.html`, bump `CACHE` in `sw.js` (for example `sensdial-v14`) so installed copies update.
+For every release, set the new version in `version.json` and `VER` in `app.html`. If you change `app.html` or `index.html`, also bump `CACHE` in `sw.js` (for example `sensdial-v15`) so installed copies update.

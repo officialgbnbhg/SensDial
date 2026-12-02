@@ -58,7 +58,16 @@ footer{border-top:1px solid var(--line);padding:32px 0;color:var(--mute);font-si
  <p class="mute">Every update to SensDial, newest first. The app updates itself; if you don't see a change yet, refresh the page.</p>
 </header>
 
-<section class="rel latest" id="v1-11">
+<section class="rel latest" id="v1-11-1">
+ <div class="head"><h2>Update alerts for the downloaded app</h2><span class="ver">v1.11.1</span><span class="date">December 2, 2026</span></div>
+ <ul>
+  <li><b>The downloaded SensDial.html now tells you when there's an update.</b> When you open it with an internet connection, it checks the site for a newer version and shows a banner with a download link and what's new. Offline it works as before. You can hide the banner until the next update.</li>
+  <li>If you installed SensDial as an app or play on the website, nothing changes: you always get the newest version automatically.</li>
+  <li><b>Downloaded the app before this update?</b> Older copies can't check, so download it once more to start getting alerts.</li>
+ </ul>
+</section>
+
+<section class="rel" id="v1-11">
  <div class="head"><h2>More accurate results on slower computers</h2><span class="ver">v1.11</span><span class="date">December 2, 2026</span></div>
  <ul>
   <li><b>Fixed results being thrown off by a low frame rate.</b> To judge how far each flick traveled, SensDial looks for the moment your mouse stops. On a computer drawing around 30 to 40 frames per second, the browser can send mouse movement in bigger, less frequent chunks, and SensDial mistook those gaps for stops. That could push the recommended sens a long way from your real one. Now the stop check adapts to how often your mouse reports, and SensDial reads mouse movement at full speed in browsers that support it. In testing, a run sampled at 30 fps now lands within 1% of a full-speed run instead of 18% off. <b>If your last result looked wrong, please run the test again.</b></li>

@@ -4,6 +4,11 @@ SensDial was called Sens Lab until v1.8 and briefly TrueSens until v1.9.
 
 Every update, newest first. Also on the site: https://officialgbnbhg.github.io/SensDial/patch-notes.html
 
+## v1.11.1: Update alerts for the downloaded app (December 2, 2026)
+- The downloaded SensDial.html checks version.json on the site when opened online and shows a banner with a download link and patch notes when a newer version exists. It can be hidden until the next update.
+- The installed app and the website already update automatically.
+- Copies downloaded before v1.11.1 can't check, so download once more to get alerts.
+
 ## v1.11: More accurate results on slower computers (December 2, 2026)
 - Fixed the flick analysis being thrown off at low frame rates: the "mouse stopped" check now adapts to how often the mouse reports, and SensDial uses full-rate pointerrawupdate events where the browser supports them. In testing, a run sampled at 30 fps now lands within 1% of a full-speed run (it was 18% off). Re-run the test if a recent result looked wrong.
 - Frame-rate check on every Sens finder test, scored run and practice session, with a warning below 50 fps. A Sens finder result below 40 fps is marked Low confidence. The details view shows the frame rate.
