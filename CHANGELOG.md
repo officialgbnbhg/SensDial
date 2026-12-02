@@ -4,6 +4,12 @@ SensDial was called Sens Lab until v1.8 and briefly TrueSens until v1.9.
 
 Every update, newest first. Also on the site: https://officialgbnbhg.github.io/SensDial/patch-notes.html
 
+## v1.14: Arena Breakout: Infinite added (December 2, 2026)
+- Arena Breakout: Infinite in the Sens finder, Sens scorer, Practice and converter (13 games). Sens scale 0.1024 degrees per count at sens 1 (hipfire Mouse Sensitivity, 0.10 to 4.00, 2 decimals), standard target profile, weights 40% flicks / 30% micro-adjusts / 30% tracking.
+- Field of view: horizontal, 60 to 110, default 90.
+- Note in the guide: the game's vertical speed is about 75% of horizontal.
+- New arena-breakout-infinite-sensitivity.html guide page, added to the home page, every other guide and the sitemap.
+
 ## v1.13.1: Privacy-friendly visit counter (December 2, 2026)
 - The website counts page visits with GoatCounter (sensdial.goatcounter.com): no cookies, no personal data. It only loads over https, so downloaded copies and other copies of the app don't count anything.
 - Results, scores and settings still stay in the browser. FAQ and README updated to say so.
