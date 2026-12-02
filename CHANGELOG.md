@@ -4,6 +4,12 @@ SensDial was called Sens Lab until v1.8 and briefly TrueSens until v1.9.
 
 Every update, newest first. Also on the site: https://officialgbnbhg.github.io/SensDial/patch-notes.html
 
+## v1.11: More accurate results on slower computers (December 2, 2026)
+- Fixed the flick analysis being thrown off at low frame rates: the "mouse stopped" check now adapts to how often the mouse reports, and SensDial uses full-rate pointerrawupdate events where the browser supports them. In testing, a run sampled at 30 fps now lands within 1% of a full-speed run (it was 18% off). Re-run the test if a recent result looked wrong.
+- Frame-rate check on every Sens finder test, scored run and practice session, with a warning below 50 fps. A Sens finder result below 40 fps is marked Low confidence. The details view shows the frame rate.
+- Recommendations extrapolate at most about 22% past the tested range (was 49%).
+- Faster drawing: the range grid draws in 3 passes instead of about 60, and text around the range only updates when it changes.
+
 ## v1.10.1: Converter keeps your feel (December 1, 2026)
 - Switching games now converts your sens so cm/360 stays the same (0.25 Valorant becomes 0.795 CS2) instead of keeping the same number. Applies to the home page converter and the Sens finder's game picker (the Sens scorer and Practice already did this).
 - Home page converter: "Your game" renamed to "Converting from", and clicking any game in the list converts from its value.

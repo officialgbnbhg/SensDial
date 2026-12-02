@@ -21,4 +21,4 @@ Everything runs in your browser. No accounts, nothing uploaded.
 - `patch-notes.html`, `CHANGELOG.md`: patch notes for every update
 - `manifest.webmanifest`, `sw.js`, `icon.svg`: make it installable and offline-capable
 
-If you change `app.html` or `index.html`, bump `CACHE` in `sw.js` (for example `sensdial-v13`) so installed copies update.
+If you change `app.html` or `index.html`, bump `CACHE` in `sw.js` (for example `sensdial-v14`) so installed copies update.

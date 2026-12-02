@@ -58,7 +58,17 @@ footer{border-top:1px solid var(--line);padding:32px 0;color:var(--mute);font-si
  <p class="mute">Every update to SensDial, newest first. The app updates itself; if you don't see a change yet, refresh the page.</p>
 </header>
 
-<section class="rel latest" id="v1-10-1">
+<section class="rel latest" id="v1-11">
+ <div class="head"><h2>More accurate results on slower computers</h2><span class="ver">v1.11</span><span class="date">December 2, 2026</span></div>
+ <ul>
+  <li><b>Fixed results being thrown off by a low frame rate.</b> To judge how far each flick traveled, SensDial looks for the moment your mouse stops. On a computer drawing around 30 to 40 frames per second, the browser can send mouse movement in bigger, less frequent chunks, and SensDial mistook those gaps for stops. That could push the recommended sens a long way from your real one. Now the stop check adapts to how often your mouse reports, and SensDial reads mouse movement at full speed in browsers that support it. In testing, a run sampled at 30 fps now lands within 1% of a full-speed run instead of 18% off. <b>If your last result looked wrong, please run the test again.</b></li>
+  <li><b>Frame-rate check.</b> Every Sens finder test, scored run and practice session now measures your frame rate. If it drops below 50 fps you get a warning with tips to fix it, and a Sens finder result below 40 fps is marked Low confidence. The details view also shows the frame rate for each test.</li>
+  <li><b>Less extrapolation.</b> When your best sens looks faster or slower than anything the test tried, the recommendation now stays within about 22% of the tested range instead of 49%. If you land at the edge, run the test again starting from the new number.</li>
+  <li><b>Smoother drawing.</b> The 3D range draws its grid in 3 passes instead of about 60, and the text around the range only updates when it changes.</li>
+ </ul>
+</section>
+
+<section class="rel" id="v1-10-1">
  <div class="head"><h2>Converter keeps your feel</h2><span class="ver">v1.10.1</span><span class="date">December 1, 2026</span></div>
  <ul>
   <li><b>Switching games now converts your sens.</b> Before, changing the game kept the same number, so 0.25 in Valorant became 0.25 in CS2, a completely different feel. Now it converts so your cm/360 stays the same (0.25 Valorant becomes 0.795 CS2). This applies to the converter on the home page and the Sens finder's game picker (the Sens scorer and Practice already worked this way).</li>

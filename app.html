@@ -345,7 +345,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <p class="tiny" id="bkMsg" aria-live="polite"></p>
  </div>
 </section>
-<footer><div class="wrap">SensDial v1.10.1 · <a href="https://officialgbnbhg.github.io/SensDial/patch-notes.html" target="_blank" rel="noopener">Patch notes</a> · <a href="#" data-fb="footer" target="_blank" rel="noopener">Send feedback</a><a href="#" data-kofi hidden target="_blank" rel="noopener"> · Support on Ko-fi</a> · conversions keep your cm/360 the same across games · data stays in your browser</div></footer>
+<footer><div class="wrap">SensDial v1.11 · <a href="https://officialgbnbhg.github.io/SensDial/patch-notes.html" target="_blank" rel="noopener">Patch notes</a> · <a href="#" data-fb="footer" target="_blank" rel="noopener">Send feedback</a><a href="#" data-kofi hidden target="_blank" rel="noopener"> · Support on Ko-fi</a> · conversions keep your cm/360 the same across games · data stays in your browser</div></footer>
 
 <script>
 {
@@ -513,7 +513,13 @@ $('xhCopy').onclick=()=>{const t=$('xhText').value;if(!t){$('xhMsg').textContent
 xhSync();
 
 
-const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
+const cv=$('cv'),ctx=cv.getContext('2d',{alpha:false}),stage=$('stage');
+const setTxt=(id,t)=>{const el=$(id);if(el._t!==t){el._t=t;el.textContent=t}};
+let FS={n:0,sum:0,long:0,last:0},IS={n:0,sum:0,last:0};
+const runFps=()=>FS.n>=60?1000/(FS.sum/FS.n):null,runInMs=()=>IS.n>=30?IS.sum/IS.n:null;
+const fpsWarn=fps=>fps&&fps<50?`Your browser only drew about ${Math.round(fps)} frames per second during this run, so the screen lagged behind your mouse and this result may be off. Close other tabs and apps, check that hardware acceleration is on in your browser settings (and that a laptop is plugged in), then run it again.`:'';
+{const X=30,Y=10,Z=10,ZB=-10;var GL1=[],GL2=[],GL3=[];for(let x=-X+2;x<X;x+=2)GL1.push([[x,-Y,Z],[x,Y,Z]]);for(let y=-Y+2;y<Y;y+=2)GL1.push([[-X,y,Z],[X,y,Z]]);
+ for(let x=-X+4;x<X;x+=4)GL2.push([[x,-Y,Z],[x,-Y,ZB]]);for(let z=ZB+4;z<Z;z+=4)GL2.push([[-X,-Y,z],[X,-Y,z]]);GL3.push([[-X,-Y,Z],[X,-Y,Z]],[[-X,Y,Z],[X,Y,Z]],[[-X,-Y,Z],[-X,Y,Z]],[[X,-Y,Z],[X,Y,Z]])}
 let W=0,H=0,DPR=1;
 function size(){DPR=window.devicePixelRatio||1;W=stage.clientWidth;H=stage.clientHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
 const sro=new ResizeObserver(size);sro.observe(stage);size();
@@ -550,7 +556,7 @@ function startTest(){
  readCfg();try{stage.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}runMode='finder';segs=SEGS_F;rnd=Math.random;runGame=cfg.game;useGame(runGame);
  blocks=shuffle(MULTS[cfg.mode]).map(m=>({m,sens:cfg.sens*m,fl:[],mi:[],tr:null,bag:[]}));
  bi=0;si=0;fi=0;cam={y:0,p:0};origin={y:0,p:0};result=null;$('results').classList.remove('on');
- try{document.activeElement&&document.activeElement.blur()}catch(e){}phase='ready';readyAt=performance.now();runRaw=true;goFS();lock();
+ try{document.activeElement&&document.activeElement.blur()}catch(e){}phase='ready';readyAt=performance.now();runRaw=true;FS={n:0,sum:0,long:0,last:0};IS={n:0,sum:0,last:0};goFS();lock();
 }
 function goFS(){try{if(!document.fullscreenElement&&stage.requestFullscreen){const p=stage.requestFullscreen({navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
 function exitFS(){try{if(document.fullscreenElement===stage){const p=document.exitFullscreen();if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
@@ -589,18 +595,22 @@ function onMove(e){
  const d=GAMES[runGame].yaw*curSens();
  let evs=e.getCoalescedEvents?e.getCoalescedEvents():[];
  if(evs.length>1){let sx=0,sy=0;for(const c of evs){sx+=c.movementX;sy+=c.movementY}if(sx!==e.movementX||sy!==e.movementY)evs=[e]}else evs=[e];
+ const it=e.timeStamp||performance.now();if(IS.last&&it-IS.last<100){IS.n++;IS.sum+=it-IS.last}IS.last=it;
  for(const c of evs){cam.y+=c.movementX*d;cam.p=Math.max(-85,Math.min(85,cam.p-c.movementY*d));if(!tg.track)tg.s.push([c.timeStamp||performance.now(),cam.y-tg.sy,cam.p-tg.sp])}
 }
-document.addEventListener('pointermove',onMove);
+let lastRawUpd=-1e9;
+document.addEventListener('pointerrawupdate',e=>{lastRawUpd=performance.now();onMove(e)});
+document.addEventListener('pointermove',e=>{if(performance.now()-lastRawUpd<100)return;onMove(e)});
 
 function analyze(t,hitT){
  const ux=t.dy/t.A,uy=t.dp/t.A,S=t.s;
  const al=S.map(s=>s[1]*ux+s[2]*uy),pe=S.map(s=>-s[1]*uy+s[2]*ux);
  const sp=S.map((s,i)=>{let j=i;while(j>0&&s[0]-S[j][0]<20)j--;const dt=s[0]-S[j][0];return dt>0?(al[i]-al[j])/dt:0});
  let on=S.findIndex(s=>Math.hypot(s[1],s[2])>0.5);if(on<0)on=0;
+ const dts=[];for(let i=Math.max(1,on);i<S.length;i++)dts.push(S[i][0]-S[i-1][0]);const gapT=Math.max(25,2.5*(dts.length?med(dts):0));
  let end=-1,pk=0;
  for(let i=Math.max(1,on);i<S.length;i++){
-  if(S[i][0]-S[i-1][0]>25&&i-1>on){end=i-1;break}
+  if(S[i][0]-S[i-1][0]>gapT&&i-1>on){end=i-1;break}
   pk=Math.max(pk,sp[i]);
   if(pk>0.02&&al[i]>0.2*t.A&&sp[i]<0.15*pk){end=i;break}}
  if(end<0)end=S.length-1;
@@ -651,7 +661,7 @@ function draw(){
  const cut=(a,b)=>{const t=(NEAR-a[2])/(b[2]-a[2]);return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,NEAR]};
  const face=(pts,fill)=>{const c=pts.map(tc),o=[];for(let i=0;i<c.length;i++){const a=c[i],b=c[(i+1)%c.length],ai=a[2]>=NEAR,bi2=b[2]>=NEAR;if(ai)o.push(a);if(ai!==bi2)o.push(cut(a,b))}
   if(o.length<3)return;ctx.beginPath();o.forEach((q,i)=>{const s=sc(q);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1])});ctx.closePath();ctx.fillStyle=fill;ctx.fill()};
- const line=(a,b,col)=>{let A=tc(a),B=tc(b);if(A[2]<NEAR&&B[2]<NEAR)return;if(A[2]<NEAR)A=cut(A,B);else if(B[2]<NEAR)B=cut(A,B);const s=sc(A),e=sc(B);ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(e[0],e[1]);ctx.stroke()};
+ const lines=(L,col)=>{ctx.strokeStyle=col;ctx.beginPath();for(const [a,b] of L){let A=tc(a),B=tc(b);if(A[2]<NEAR&&B[2]<NEAR)continue;if(A[2]<NEAR)A=cut(A,B);else if(B[2]<NEAR)B=cut(A,B);const s=sc(A),e=sc(B);ctx.moveTo(s[0],s[1]);ctx.lineTo(e[0],e[1])}ctx.stroke()};
  const X=30,Y=10,Z=10,ZB=-10;
  face([[-X,Y,ZB],[X,Y,ZB],[X,Y,Z],[-X,Y,Z]],'#131418');
  face([[-X,-Y,ZB],[-X,-Y,Z],[X,-Y,Z],[X,-Y,ZB]],'#111215');
@@ -659,12 +669,9 @@ function draw(){
  face([[X,-Y,ZB],[X,-Y,Z],[X,Y,Z],[X,Y,ZB]],'#15161a');
  face([[-X,-Y,Z],[-X,Y,Z],[X,Y,Z],[X,-Y,Z]],'#17191d');
  ctx.lineWidth=1;
- for(let x=-X+2;x<X;x+=2)line([x,-Y,Z],[x,Y,Z],'#22252b');
- for(let y=-Y+2;y<Y;y+=2)line([-X,y,Z],[X,y,Z],'#22252b');
- for(let x=-X+4;x<X;x+=4)line([x,-Y,Z],[x,-Y,ZB],'#1b1d22');
- for(let z=ZB+4;z<Z;z+=4)line([-X,-Y,z],[X,-Y,z],'#1b1d22');
- [[[-X,-Y,Z],[X,-Y,Z]],[[-X,Y,Z],[X,Y,Z]],[[-X,-Y,Z],[-X,Y,Z]],[[X,-Y,Z],[X,Y,Z]]].forEach(([a,b])=>line(a,b,'#2c2f36'));
+ lines(GL1,'#22252b');lines(GL2,'#1b1d22');lines(GL3,'#2c2f36');
  const nowD=performance.now();
+ if(phase==='play'){if(FS.last){const fd=nowD-FS.last;if(fd<250){FS.n++;FS.sum+=fd;if(fd>25)FS.long++}}FS.last=nowD}else FS.last=0;
  if(runMode==='practice'&&pr&&pr.on){if(phase==='play')pr.active+=Math.min(100,nowD-(pr.last||nowD));pr.last=nowD;if(phase==='play'&&pr.len&&pr.active>=pr.len)prEnd()}
  if(phase==='play'&&tg){const q=project(tg.y,tg.p);if(q){const rp=Math.tan(rad(tg.track?P.RT:tg.r))*q.F/q.z;
   const g=ctx.createRadialGradient(q.x-rp*.35,q.y-rp*.35,rp*.1,q.x,q.y,rp);g.addColorStop(0,'#ff8a94');g.addColorStop(1,'#d8283a');
@@ -684,14 +691,14 @@ function draw(){
  const U=segs.map(s=>s.id==='track'?Math.round(s.dur/800):s.warm+s.sc),per=U.reduce((a,b)=>a+b,0),total=(blocks.length||1)*per;let segDone=0;
  if(si===2&&tg&&tg.track)segDone=Math.min(1,(performance.now()-tg.t0)/segs[2].dur)*U[2];else if(si<2)segDone=fi;
  const doneN=bi*per+U.slice(0,si).reduce((a,b)=>a+b,0)+segDone;
- $('prog').style.width=(phase==='idle'?0:phase==='done'?100:runMode==='practice'?(pr&&pr.len?Math.min(100,pr.active/pr.len*100):0):Math.min(100,doneN/total*100))+'%';
+ {const pw=(phase==='idle'?0:phase==='done'?100:runMode==='practice'?(pr&&pr.len?Math.min(100,pr.active/pr.len*100):0):Math.min(100,doneN/total*100)).toFixed(1)+'%';const pe=$('prog');if(pe._w!==pw){pe._w=pw;pe.style.width=pw}}
  const S=segs[si];
  if(runMode==='practice'&&pr&&mode==='practice'){
-  $('hud').textContent=running()?`Practice · ${S.n} · ${prClock(pr.len?pr.len-pr.active:pr.active)}${pr.len?' left':''}${pr.drill==='track'?'':' · '+(pr.fl.hit+pr.mi.hit)+' hits'}${pr.tr.n?' · '+Math.round(pr.tr.on/pr.tr.n*100)+'% on target':''}`:'';
-  $('status').textContent=phase==='done'?'Session complete.':running()?'Esc pauses. Press End session any time to see your stats.':'Pick a drill above, then press Start practice.';
+  setTxt('hud',running()?`Practice · ${S.n} · ${prClock(pr.len?pr.len-pr.active:pr.active)}${pr.len?' left':''}${pr.drill==='track'?'':' · '+(pr.fl.hit+pr.mi.hit)+' hits'}${pr.tr.n?' · '+Math.round(pr.tr.on/pr.tr.n*100)+'% on target':''}`:'');
+  setTxt('status',phase==='done'?'Session complete.':running()?'Esc pauses. Press End session any time to see your stats.':'Pick a drill above, then press Start practice.');
   requestAnimationFrame(draw);return}
- $('hud').textContent=phase==='play'||phase==='ready'||phase==='paused'?`${runMode==='scorer'?'Scored run':'Set '+Math.min(bi+1,5)+' / 5'} · ${S.n}${S.id==='track'?(tg&&tg.track?' · '+Math.max(0,Math.ceil((S.dur-(performance.now()-tg.t0))/1000))+'s':''):' · '+(fi<S.warm?'warm-up':(fi-S.warm+1)+' / '+S.sc)}`:'';
- $('status').textContent=phase==='idle'?(mode==='scorer'?'Pick a sens above, then press Start scored run.':mode==='practice'?'Pick a drill above, then press Start practice.':'Set up above, then press Start test.'):phase==='done'?(runMode==='scorer'?'Run complete.':'Test complete.'):(runMode==='scorer'?'Esc pauses. Same course every run.':'Esc pauses. Sens is hidden until the end.');
+ setTxt('hud',phase==='play'||phase==='ready'||phase==='paused'?`${runMode==='scorer'?'Scored run':'Set '+Math.min(bi+1,5)+' / 5'} · ${S.n}${S.id==='track'?(tg&&tg.track?' · '+Math.max(0,Math.ceil((S.dur-(performance.now()-tg.t0))/1000))+'s':''):' · '+(fi<S.warm?'warm-up':(fi-S.warm+1)+' / '+S.sc)}`:'');
+ setTxt('status',phase==='idle'?(mode==='scorer'?'Pick a sens above, then press Start scored run.':mode==='practice'?'Pick a drill above, then press Start practice.':'Set up above, then press Start test.'):phase==='done'?(runMode==='scorer'?'Run complete.':'Test complete.'):(runMode==='scorer'?'Esc pauses. Same course every run.':'Esc pauses. Sens is hidden until the end.'));
  requestAnimationFrame(draw);
 }
 requestAnimationFrame(draw);
@@ -705,7 +712,7 @@ function quadfit(x,y){let S=[0,0,0,0,0],T=[0,0,0];for(let i=0;i<x.length;i++){le
 
 function scnFit(xs,ys,mode,xmin,xmax,needEffect){
  if(needEffect&&mode==='quad'){const mx=Math.max(...ys),mn=Math.min(...ys),av=mean(ys);if(!(av>0)||(mx-mn)/av<0.12)return{f:null,x:null,flat:true}}
- if(mode==='lin'){const f=linfit(xs,ys);return{f,x:f.m>2?Math.max(xmin-0.4,Math.min(xmax+0.4,(OS_TARGET-f.b)/f.m)):null}}
+ if(mode==='lin'){const f=linfit(xs,ys);return{f,x:f.m>2?Math.max(xmin-0.2,Math.min(xmax+0.2,(OS_TARGET-f.b)/f.m)):null}}
  const f=quadfit(xs,ys);let x;if(f&&f.a>0)x=Math.max(xmin-0.15,Math.min(xmax+0.15,-f.b/(2*f.a)));else{let bi2=0;ys.forEach((y,i)=>{if(y<ys[bi2])bi2=i});x=xs[bi2]}return{f,x}}
 function summ(blks){return [...blks].sort((a,b)=>a.sens-b.sens).map(b=>{
   const os=med(b.fl.map(f=>f.os)),eff=med(b.fl.map(f=>f.mt+150*f.miss)),acc=b.fl.filter(f=>f.hit&&!f.miss).length/(b.fl.length||1);
@@ -718,7 +725,7 @@ function estimate(bs,gid){
  const L0=scnFit(xs,bs.map(b=>b.os),'lin',xmin,xmax),x0=L0.x;
  const Q0=scnFit(xs,bs.map(b=>b.eff),'quad',xmin,xmax),xm=Q0.x;
  const bf=linfit(xs,bs.map(b=>b.bal));
- let xb=null;if(bf.m>15)xb=Math.max(xmin-0.4,Math.min(xmax+0.4,-bf.b/bf.m));
+ let xb=null;if(bf.m>15)xb=Math.max(xmin-0.2,Math.min(xmax+0.2,-bf.b/bf.m));
  const accs=[x0,xb].filter(v=>v!=null),xa=accs.length?mean(accs):null;
  const xf=xa!=null?(xa+xm)/2:xm;
  const ML=scnFit(xs,bs.map(b=>b.mos),'lin',xmin,xmax),MQ=scnFit(xs,bs.map(b=>b.meff),'quad',xmin,xmax,true);
@@ -750,10 +757,11 @@ function compute(){
  const br=bootRange(blocks,cfg.game);
  if(br){const mh=Math.log(1.025),l=Math.min(br.lo,xr,xr-mh),h=Math.max(br.hi,xr,xr+mh);hw=Math.sqrt(Math.exp(h-l))-1;sig=Math.max(0.01,(h-l)/(2*1.2816));conf=hwConf(hw);lo=Math.exp(l);hi=Math.exp(h)}
  else conf=(fd<0.1&&diff<0.2)?'High':(fd>=0.25||diff>=0.4)?'Low':'Medium';
+ const fps=runFps(),inMs=runInMs();if(fps&&fps<40)conf='Low';
  const edge=xr<=xmin+0.05?'low':xr>=xmax-0.05?'high':'';
  const all=bs.flatMap(b=>b.fl.map(f=>({...f,rel:f.os-b.os})));
  const N=all.length||1;
- result={fov:fovVal(runGame),prof:GPROF[runGame],G,gid:cfg.game,dpi:cfg.dpi,mouse:cfg.mouse,d:new Date().toLocaleDateString(),savedId:null,bs,lf,qf,x0,xb,xm,mlf:ML.f,mqf:MQ.f,tqf:TQ.f,sc,skipped,rec,lo,hi,hw,sig,raw:runRaw,conf,fconf,agree,edge,all,over:all.filter(f=>f.cls==='over').length/N*100,under:all.filter(f=>f.cls==='under').length/N*100,
+ result={fov:fovVal(runGame),prof:GPROF[runGame],G,gid:cfg.game,dpi:cfg.dpi,mouse:cfg.mouse,d:new Date().toLocaleDateString(),savedId:null,fps,inMs,bs,lf,qf,x0,xb,xm,mlf:ML.f,mqf:MQ.f,tqf:TQ.f,sc,skipped,rec,lo,hi,hw,sig,raw:runRaw,conf,fconf,agree,edge,all,over:all.filter(f=>f.cls==='over').length/N*100,under:all.filter(f=>f.cls==='under').length/N*100,
   mt:med(all.filter(f=>f.hit).map(f=>f.mt)),acc:all.filter(f=>f.hit&&!f.miss).length/(all.length||1),drift:mean(all.map(f=>f.perp))};
  latest=result;render();
 }
@@ -772,6 +780,7 @@ function render(){
  $('results').classList.add('on');
  $('recVal').textContent=fmt(r.rec,G.dp)+(G.u||'');
  $('recRange').innerHTML=r.lo!=null?`Likely range <b>${fmt(r.lo,G.dp)} – ${fmt(r.hi,G.dp)}${G.u||''}</b> <span class="tiny">(±${Math.max(1,Math.round(r.hw*100))}%)</span>`:'';
+ {const fw=fpsWarn(r.fps);setTimeout(()=>{if(r.fps&&!/frames per second/.test($('recNote').textContent))$('recNote').textContent+=` Frame rate during this test: about ${Math.round(r.fps)} frames per second.`;if(fw){$('rawNote').hidden=false;$('rawNote').textContent=($('rawNote').textContent?$('rawNote').textContent+' ':'')+fw}},0)}
  $('rawNote').hidden=!(r.raw===false||r.raw===null);$('rawNote').textContent=r.raw===false?'Raw mouse input was off for this run, so mouse acceleration may have skewed these results. Use Chrome or Edge, or turn off "Enhance pointer precision" in Windows mouse settings, then run it again.':r.raw===null?'This browser couldn\'t confirm raw mouse input, so mouse acceleration may have skewed these results. Chrome or Edge give the most accurate results.':'';
  $('recMeta').textContent=`${G.n} at ${dpi} DPI${r.fov&&!(FOVS[r.gid]||{}).fixed?` · FOV ${+(+r.fov).toFixed(1)}`:''} · ${cm360(G.yaw,r.rec,dpi).toFixed(1)} cm/360 · confidence: ${r.conf}`;
  $('subconf').innerHTML=r.fconf?`<span>Flick consistency: <b>${esc(r.fconf)}</b></span><span>Skills agree: <b>${esc(r.agree)}</b></span>`:'';
@@ -825,7 +834,7 @@ function refineAt(gid,dpi,mouse,rec){const G=GAMES[gid]||GAMES.val;cfg.game=gid;
 $('refine').onclick=()=>{if(!result)return;refineAt(result.gid,result.dpi,result.mouse,result.rec)};
 
 let saved=store.get('flickRuns',[]);
-const pack=r=>({fov:r.fov,prof:r.prof,lo:r.lo,hi:r.hi,hw:r.hw,sig:r.sig,raw:r.raw,ver:'1.10',fconf:r.fconf,agree:r.agree,sc:r.sc,skipped:r.skipped,mlf:r.mlf,mqf:r.mqf,tqf:r.tqf,gid:r.gid,dpi:r.dpi,mouse:r.mouse,d:r.d,lf:r.lf,qf:r.qf,x0:r.x0,xb:r.xb,xm:r.xm,rec:r.rec,conf:r.conf,edge:r.edge,over:r.over,under:r.under,mt:r.mt,acc:r.acc,drift:r.drift,
+const pack=r=>({fov:r.fov,prof:r.prof,lo:r.lo,hi:r.hi,hw:r.hw,sig:r.sig,raw:r.raw,ver:'1.11',fconf:r.fconf,agree:r.agree,sc:r.sc,skipped:r.skipped,mlf:r.mlf,mqf:r.mqf,tqf:r.tqf,gid:r.gid,dpi:r.dpi,mouse:r.mouse,d:r.d,lf:r.lf,qf:r.qf,x0:r.x0,xb:r.xb,xm:r.xm,rec:r.rec,conf:r.conf,edge:r.edge,over:r.over,under:r.under,mt:r.mt,acc:r.acc,drift:r.drift,
  bs:r.bs.map(b=>({sens:b.sens,x:b.x,os:b.os,eff:b.eff,acc:b.acc,over:b.over,under:b.under,on:b.on,bal:b.bal,mos:b.mos,meff:b.meff,macc:b.macc,ton:b.ton,terr:b.terr,tbias:b.tbias})),
  all:r.all.map(f=>({k:f.k,os:+f.os.toFixed(2),rel:+f.rel.toFixed(2),perp:+f.perp.toFixed(2),mt:Math.round(f.mt),miss:f.miss,hit:f.hit,cls:f.cls}))});
 const unpack=(s)=>({...s.full,G:GAMES[s.full.gid]||GAMES.val,savedId:s.id});
@@ -896,7 +905,7 @@ $('scSens').oninput=()=>{const s=parseFloat($('scSens').value);if(s>0)$('scCm').
 function startScore(){
  readSc();try{stage.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}runMode='scorer';segs=SEGS_S;rnd=seeded(COURSE);runGame=sc.game;useGame(runGame);
  blocks=[{m:1,sens:sc.sens,fl:[],mi:[],tr:null,bag:[]}];bi=0;si=0;fi=0;cam={y:0,p:0};origin={y:0,p:0};$('scRes').style.display='none';
- try{document.activeElement&&document.activeElement.blur()}catch(e){}phase='ready';readyAt=performance.now();runRaw=true;goFS();lock();
+ try{document.activeElement&&document.activeElement.blur()}catch(e){}phase='ready';readyAt=performance.now();runRaw=true;FS={n:0,sum:0,long:0,last:0};IS={n:0,sum:0,last:0};goFS();lock();
 }
 $('scStart').onclick=guarded($('scStart'),startScore);$('scAgain').onclick=()=>{stage.scrollIntoView({behavior:'smooth',block:'center'});startScore()};
 function partScore(arr,base,zero){
@@ -911,7 +920,7 @@ function scoreRun(){
  const key=`${runGame}|${sc.dpi}|${b.sens.toFixed(G.dp+1)}|c2${fovDefault(runGame)?'':'|f'+(+fovVal(runGame).toFixed(1))}`;
  const prev=scRuns.filter(r=>r.key===key),bestPrev=prev.length?Math.max(...prev.map(r=>r.score)):null;
  const allG=scRuns.filter(r=>r.game===runGame),bestAll=allG.length?Math.max(...allG.map(r=>r.score)):null;
- lastRun={cv:2,fov:fovVal(runGame),raw:runRaw,id:Date.now(),d:new Date().toLocaleDateString(),key,game:runGame,dpi:sc.dpi,sens:b.sens,mouse:sc.mouse,score,w,
+ lastRun={cv:2,fov:fovVal(runGame),raw:runRaw,fps:runFps(),id:Date.now(),d:new Date().toLocaleDateString(),key,game:runGame,dpi:sc.dpi,sens:b.sens,mouse:sc.mouse,score,w,
   F:{pts:F.pts,mt:F.mt,clean:F.clean,miss:F.miss,to:F.to},M:{pts:M.pts,mt:M.mt,clean:M.clean,miss:M.miss,to:M.to},T:{pts:T.pts,on:T.on,err:T.err},bestPrev,bestAll};
  scRuns.push(lastRun);scRuns=scRuns.slice(-300);store.set('scoreRuns',scRuns);
  $('lbGame').value=runGame;renderScore();renderLb();
@@ -925,6 +934,7 @@ function renderScore(){
  let note=r.bestAll==null?'Your first scored run for this game.':r.score>r.bestAll?`New top score for ${G.n.split(' (')[0]}, beating ${r.bestAll}.`:r.bestPrev!=null&&r.score>r.bestPrev?`Personal best at this sens, up from ${r.bestPrev}.`:'';
  note+=sameKey.length>1?` Average at this sens: ${avg} over ${sameKey.length} runs.`:' Play at least 3 runs at each sens before comparing.';
  if(r.raw===false)note+=' Raw mouse input was off for this run, so mouse acceleration may have affected the score. Use Chrome or Edge for fair comparisons.';else if(r.raw===null)note+=' This browser couldn\'t confirm raw mouse input, so compare scores from the same browser only.';
+ {const fw=fpsWarn(r.fps);if(fw)note+=' '+fw}
  $('scNote').textContent=note.trim();
  const part=(n,p,w,detail)=>`<div class="part"><span>${n} <span class="tiny">(${Math.round(w*100)}%)</span></span><div class="tr"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></div><b class="num" style="text-align:right">${Math.round(p)}</b></div><div class="tiny" style="margin-left:calc(9.5em + 10px)">${detail}</div>`;
  $('scParts').innerHTML=part('Flicks',r.F.pts,r.w[0],`${isFinite(r.F.mt)?Math.round(r.F.mt)+' ms median to hit · ':''}${Math.round(r.F.clean)}% clean first flicks · ${r.F.miss} missed clicks${r.F.to?' · '+r.F.to+' timed out':''}`)
@@ -1009,7 +1019,7 @@ function startPractice(){
  segs=pc.drill==='mix'?[PR_SEGS.flick,PR_SEGS.micro,PR_SEGS.track]:pc.drill==='track'?[{...PR_SEGS.track,dur:Infinity}]:[PR_SEGS[pc.drill]];
  blocks=[{m:1,sens:pc.sens,fl:[],mi:[],tr:null,bag:[]}];bi=0;si=0;fi=0;cam={y:0,p:0};origin={y:0,p:0};$('prRes').style.display='none';
  pr={on:true,game:pc.game,sens:pc.sens,dpi:pc.dpi,drill:pc.drill,len:pc.len*1000,active:0,last:0,flash:0,segAt:0,fl:prStat(),mi:prStat(),tr:{n:0,on:0,err:0},fov:fovVal(pc.game)};
- try{document.activeElement&&document.activeElement.blur()}catch(e){}phase='ready';readyAt=performance.now();runRaw=true;goFS();lock();
+ try{document.activeElement&&document.activeElement.blur()}catch(e){}phase='ready';readyAt=performance.now();runRaw=true;FS={n:0,sum:0,long:0,last:0};IS={n:0,sum:0,last:0};goFS();lock();
 }
 function prRotate(){fi=0;tg=null;si=(si+1)%segs.length;origin={y:Math.max(-ZY,Math.min(ZY,cam.y)),p:Math.max(-ZP,Math.min(ZP,cam.p))};if(pr)pr.segAt=performance.now();spawn()}
 $('prStart').onclick=guarded($('prStart'),startPractice);
@@ -1022,7 +1032,7 @@ function prEnd(){
  phase=secs<3&&!hits&&!T?'idle':'done';doneAt=performance.now();try{document.exitPointerLock()}catch(e){}exitFS();
  if(phase==='idle')return;
  const prev=[...prRuns].reverse().find(r=>r.game===pr.game&&r.dpi===pr.dpi&&Math.abs(r.sens-pr.sens)<1e-9&&r.drill===pr.drill&&r.len===pr.len/1000);
- prLast={id:Date.now(),d:new Date().toLocaleDateString(),game:pr.game,sens:pr.sens,dpi:pr.dpi,drill:pr.drill,len:pr.len/1000,secs,fov:pr.fov,raw:runRaw,
+ prLast={id:Date.now(),d:new Date().toLocaleDateString(),game:pr.game,sens:pr.sens,dpi:pr.dpi,drill:pr.drill,len:pr.len/1000,secs,fov:pr.fov,raw:runRaw,fps:runFps(),
   hits,acc:clicks?hits/clicks*100:null,mt:allMt.length?med(allMt):null,F,M,T,prev:prev?{mt:prev.mt,acc:prev.acc,T:prev.T,hits:prev.hits,secs:prev.secs}:null};
  prRuns.push(prLast);prRuns=prRuns.slice(-100);store.set('practiceRuns',prRuns);renderPr();renderPrHist();
 }
@@ -1040,6 +1050,7 @@ function renderPr(){
   note=bits.length?`Compared with your last ${PR_DRILL[r.drill].toLowerCase()} session at this sens and length: ${bits.join(', ')}.`:'';}
  else note='Your first session at this sens, drill and length. Play the same setup again to see how you compare.';
  if(r.raw===false)note+=' Raw mouse input was off, so mouse acceleration may have affected this session.';
+ {const fw=fpsWarn(r.fps);if(fw)note+=' '+fw}
  $('prNote').textContent=note.trim();
  const line=(n,st,u)=>st&&(st.hit||st.to)?`<div class="prs"><b>${n}</b><span>${st.hit} hit${st.hit===1?'':'s'}${st.mt!=null?' · '+Math.round(st.mt)+' ms median to hit':''}${st.clean!=null?' · '+Math.round(st.clean)+'% '+u:''} · ${st.miss} missed click${st.miss===1?'':'s'}${st.to?' · '+st.to+' timed out':''}${st.over!=null&&st.hit+st.to>=5?`<br><span class="tiny">First movement: ${Math.round(st.over)}% past the target, ${Math.round(st.under)}% short</span>`:''}</span></div>`:'';
  $('prParts').innerHTML=(line('Flicks',r.F,'clean first flicks')+line('Micro-adjust',r.M,'clean first moves')+(r.T?`<div class="prs"><b>Tracking</b><span>${Math.round(r.T.on)}% of the time on target · ${r.T.err.toFixed(1)}° average distance</span></div>`:''))||'<p class="tiny">Not enough targets to summarize.</p>';
@@ -1068,7 +1079,7 @@ if(window.matchMedia&&matchMedia('(pointer: coarse)').matches&&!matchMedia('(any
 document.addEventListener('pointerlockerror',()=>{$('status').textContent='Your browser blocked mouse capture. Click inside the range again; if it keeps failing, open SensDial in its own browser tab.'});
 $('quit').onclick=()=>{if(runMode==='practice'&&running()){prEnd();return}phase='idle';tg=null;blocks=[];bi=0;si=0;fi=0;pausedAt=0;try{document.exitPointerLock()}catch(e){}exitFS()};
 setInterval(()=>{$('quit').hidden=!(phase==='play'||phase==='ready'||phase==='paused');const qt=runMode==='practice'?'End session':'Quit run';if($('quit').textContent!==qt)$('quit').textContent=qt},250);
-const SITE='https://officialgbnbhg.github.io/SensDial/',VER='1.10.1',KOFI='https://ko-fi.com/officialgb';
+const SITE='https://officialgbnbhg.github.io/SensDial/',VER='1.11',KOFI='https://ko-fi.com/officialgb';
 // ---- share cards
 async function cardPNG(o){
  try{await Promise.all([document.fonts.load('700 120px "Chakra Petch"'),document.fonts.load('600 30px "Chakra Petch"'),document.fonts.load('500 26px Inter')])}catch(e){}
