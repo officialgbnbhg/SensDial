@@ -39,6 +39,7 @@ button{font:600 16px Inter,sans-serif;min-height:46px;padding:0 18px;border-radi
 button.primary{background:var(--red);border-color:var(--red);color:#fff}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#cxOut tr{cursor:pointer}#cxOut tr:hover td{background:color-mix(in srgb,var(--red) 6%,transparent)}#cxOut tr.cur td{background:color-mix(in srgb,var(--red) 12%,transparent);font-weight:600}#cxOut tr:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
 .stagewrap{background:#0b0c0e;padding:0 max(5vw,16px) 18px}
 #stage{position:relative;max-width:1240px;margin:0 auto;aspect-ratio:16/9;max-height:72vh;width:100%;background:#0b0c0e;border-radius:12px;overflow:hidden;cursor:crosshair}
 #stage:fullscreen{max-width:none;max-height:none;border-radius:0}
@@ -87,7 +88,7 @@ body:not(.det) .detonly{display:none}
 footer{padding:28px max(5vw,16px);border-top:1px solid var(--line);color:var(--mute);font-size:13px}
 .tabs a{color:#cfd2d6;text-decoration:none;font:600 16px Inter,sans-serif;padding:10px 16px;border-radius:999px;border:1px solid #3a3d44;min-height:44px;display:inline-flex;align-items:center}
 .tabs a[aria-selected=true]{background:#ff4655;border-color:#ff4655;color:#fff}
-body:not([data-mode=finder]) .only-finder,body:not([data-mode=scorer]) .only-scorer,body:not([data-mode=practice]) .only-practice{display:none!important}
+body:not([data-mode=convert]) .only-convert,body[data-mode=convert] .not-convert,body:not([data-mode=finder]) .only-finder,body:not([data-mode=scorer]) .only-scorer,body:not([data-mode=practice]) .only-practice{display:none!important}
 .prs{display:grid;grid-template-columns:9em minmax(0,1fr);gap:4px 12px;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)}.prs:first-of-type{border-top:0;padding-top:0}.prs b{font-weight:600}
 .pgleg{display:flex;gap:6px 16px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--mute)}.pgleg span{display:inline-flex;align-items:center;gap:6px}.pgleg i{width:10px;height:10px;border-radius:50%;display:inline-block}.pgleg i.ln{width:18px;height:3px;border-radius:2px}
 .lbrow{display:grid;grid-template-columns:7em minmax(0,1fr) 4em;gap:10px;align-items:center;margin:6px 0}
@@ -124,15 +125,16 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <a href="#finder" role="tab" id="tabF">Sens finder</a>
     <a href="#scorer" role="tab" id="tabS">Sens scorer</a>
     <a href="#practice" role="tab" id="tabP">Practice</a>
+    <a href="#convert" role="tab" id="tabC">Converter</a>
     <a href="#help" id="tabH" class="ghost">How it works</a>
    </div>
   </div>
   <div id="touchWarn" class="welcome" data-phonecard data-url="https://officialgbnbhg.github.io/SensDial/app.html" hidden><div><strong>This needs a mouse.</strong> SensDial measures real mouse movement, so open it on a computer with the mouse you game with. Send yourself the link for later:
    <div class="row" style="margin-top:10px"><button class="primary" data-ph="share">Send to my PC</button><button data-ph="email">Email it to me</button><button data-ph="copy">Copy link</button></div>
-   <p class="tiny" style="margin:10px 0 0">On your phone you can still <a href="https://officialgbnbhg.github.io/SensDial/#convert">convert your sens</a> or read the <a href="https://officialgbnbhg.github.io/SensDial/#games">game guides</a>.</p></div></div>
+   <p class="tiny" style="margin:10px 0 0">On your phone you can still <a href="#convert">convert your sens</a> or read the <a href="https://officialgbnbhg.github.io/SensDial/#games">game guides</a>.</p></div></div>
   <div id="welcome" class="welcome" hidden>
    <div><strong>Welcome to SensDial.</strong> Three steps to get going:
-    <ol><li>Pick your game and enter the sens and mouse DPI you play with now.</li><li>Use a computer with a mouse, press Fullscreen, and play on the pad you normally use.</li><li>Run the <b>Sens finder</b> (about 5 minutes) for a recommendation, then use the <b>Sens scorer</b> (90 seconds a run) to compare sens values head to head. <strong>Practice</strong> is there for warming up or getting used to a new sens.</li></ol>
+    <ol><li>Pick your game and enter the sens and mouse DPI you play with now.</li><li>Use a computer with a mouse, press Fullscreen, and play on the pad you normally use.</li><li>Run the <b>Sens finder</b> (about 5 minutes) for a recommendation, then use the <b>Sens scorer</b> (90 seconds a run) to compare sens values head to head. <strong>Practice</strong> is there for warming up or getting used to a new sens, and the <strong>Converter</strong> turns your sens into every other game.</li></ol>
     <span class="tiny">Everything you do is saved only in this browser. Nothing you do here is uploaded.</span></div>
    <button class="dk" id="welcomeX" style="flex:none;white-space:nowrap">Got it</button>
   </div>
@@ -180,7 +182,20 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
    <p class="tiny" style="margin-top:8px"><span id="prCm"></span> <span id="prFovNote"></span></p>
    <p class="tiny" id="prRecWrap" hidden><button class="dk" id="prUseRec" style="min-height:36px;font-size:14px"></button></p>
    </div>
-  <div class="xh">
+   <div class="only-convert">
+   <h1>Convert your sens</h1>
+   <p class="mute">Enter the sens you use in one game to get the same feel in every other game. SensDial matches cm/360, how far your mouse moves for a full turn, so your muscle memory carries over. Keep the same mouse DPI in every game. Click any game in the table to convert from it instead.</p>
+   <div class="set">
+    <div><label for="cxGame">Converting from</label><select id="cxGame"></select></div>
+    <div><label for="cxSens">Sens</label><input id="cxSens" type="number" step="0.001" min="0.001" inputmode="decimal"></div>
+    <div><label for="cxDpi">Mouse DPI</label><input id="cxDpi" type="number" step="50" min="100" inputmode="numeric"></div>
+    <div><span class="tiny" style="display:block;margin-bottom:4px">cm/360</span><div class="num" id="cxCm" style="font-size:26px;font-weight:600;line-height:46px"></div></div>
+   </div>
+   <table class="stack" style="margin-top:18px"><thead><tr><th>Game</th><th class="n">Same feel</th></tr></thead><tbody id="cxOut"></tbody></table>
+   <p class="tiny" style="margin-top:8px">Values are for hipfire (no scope) and rounded to the decimals each game's settings accept. Fortnite's sens is the percentage shown in its settings. Your field of view doesn't change these numbers.</p>
+   <div class="row" style="margin-top:12px"><button class="primary" id="cxScore">Score this sens</button><button id="cxPractice">Practice at this sens</button><button id="cxCopy">Copy all</button><span class="tiny" id="cxMsg" aria-live="polite"></span></div>
+   </div>
+  <div class="xh not-convert">
    <div style="position:sticky;top:12px"><canvas id="xhPrev" aria-label="Crosshair preview"></canvas><div class="tiny" style="margin-top:4px;text-align:center">Preview, 3× zoom</div></div>
    <div>
     <div class="xhset">
@@ -206,11 +221,11 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     </details>
    </div>
   </div>
-  <p class="tiny" style="margin-top:8px">Press Esc any time to pause. The range goes fullscreen when you start and exits when you finish. Use the same pad, skates and grip you play with. Mouse movement is read as raw input when your browser supports it; otherwise turn off Windows "Enhance pointer precision".</p>
+  <p class="tiny not-convert" style="margin-top:8px">Press Esc any time to pause. The range goes fullscreen when you start and exits when you finish. Use the same pad, skates and grip you play with. Mouse movement is read as raw input when your browser supports it; otherwise turn off Windows "Enhance pointer precision".</p>
  </div>
 </section>
 
-<div class="stagewrap">
+<div class="stagewrap not-convert">
  <div id="stage"><canvas id="cv"></canvas><div class="hud" id="hud"></div></div>
  <div class="prog"><i id="prog"></i></div>
  <p class="warnbox" id="rawWarn" hidden style="max-width:1240px;margin:10px auto 0;box-sizing:border-box"></p>
@@ -350,7 +365,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <p class="tiny" id="bkMsg" aria-live="polite"></p>
  </div>
 </section>
-<footer><div class="wrap">SensDial v1.14.1 · <a href="https://officialgbnbhg.github.io/SensDial/patch-notes.html" target="_blank" rel="noopener">Patch notes</a> · <a href="#" data-fb="footer" target="_blank" rel="noopener">Send feedback</a><a href="#" data-kofi hidden target="_blank" rel="noopener"> · Support on Ko-fi</a> · conversions keep your cm/360 the same across games · data stays in your browser</div></footer>
+<footer><div class="wrap">SensDial v1.15 · <a href="https://officialgbnbhg.github.io/SensDial/patch-notes.html" target="_blank" rel="noopener">Patch notes</a> · <a href="#" data-fb="footer" target="_blank" rel="noopener">Send feedback</a><a href="#" data-kofi hidden target="_blank" rel="noopener"> · Support on Ko-fi</a> · conversions keep your cm/360 the same across games · data stays in your browser</div></footer>
 
 <script>
 {
@@ -844,7 +859,7 @@ function refineAt(gid,dpi,mouse,rec){const G=GAMES[gid]||GAMES.val;cfg.game=gid;
 $('refine').onclick=()=>{if(!result)return;refineAt(result.gid,result.dpi,result.mouse,result.rec)};
 
 let saved=store.get('flickRuns',[]);
-const pack=r=>({fov:r.fov,prof:r.prof,lo:r.lo,hi:r.hi,hw:r.hw,sig:r.sig,raw:r.raw,ver:'1.14.1',fconf:r.fconf,agree:r.agree,sc:r.sc,skipped:r.skipped,mlf:r.mlf,mqf:r.mqf,tqf:r.tqf,gid:r.gid,dpi:r.dpi,mouse:r.mouse,d:r.d,lf:r.lf,qf:r.qf,x0:r.x0,xb:r.xb,xm:r.xm,rec:r.rec,conf:r.conf,edge:r.edge,over:r.over,under:r.under,mt:r.mt,acc:r.acc,drift:r.drift,
+const pack=r=>({fov:r.fov,prof:r.prof,lo:r.lo,hi:r.hi,hw:r.hw,sig:r.sig,raw:r.raw,ver:'1.15',fconf:r.fconf,agree:r.agree,sc:r.sc,skipped:r.skipped,mlf:r.mlf,mqf:r.mqf,tqf:r.tqf,gid:r.gid,dpi:r.dpi,mouse:r.mouse,d:r.d,lf:r.lf,qf:r.qf,x0:r.x0,xb:r.xb,xm:r.xm,rec:r.rec,conf:r.conf,edge:r.edge,over:r.over,under:r.under,mt:r.mt,acc:r.acc,drift:r.drift,
  bs:r.bs.map(b=>({sens:b.sens,x:b.x,os:b.os,eff:b.eff,acc:b.acc,over:b.over,under:b.under,on:b.on,bal:b.bal,mos:b.mos,meff:b.meff,macc:b.macc,ton:b.ton,terr:b.terr,tbias:b.tbias})),
  all:r.all.map(f=>({k:f.k,os:+f.os.toFixed(2),rel:+f.rel.toFixed(2),perp:+f.perp.toFixed(2),mt:Math.round(f.mt),miss:f.miss,hit:f.hit,cls:f.cls}))});
 const unpack=(s)=>({...s.full,G:GAMES[s.full.gid]||GAMES.val,savedId:s.id});
@@ -892,10 +907,10 @@ $('clearH').onclick=()=>{if($('clearH').dataset.sure!=='1'){$('clearH').dataset.
 renderHist();comboUI();
 
 let mode='finder';
-function setMode(m){mode=m==='scorer'||m==='practice'?m:'finder';document.body.dataset.mode=mode;$('tabF').setAttribute('aria-selected',mode==='finder');$('tabS').setAttribute('aria-selected',mode==='scorer');$('tabP').setAttribute('aria-selected',mode==='practice');if(mode==='practice')try{prSync()}catch(e){}
+function setMode(m){mode=m==='scorer'||m==='practice'||m==='convert'?m:'finder';document.body.dataset.mode=mode;$('tabF').setAttribute('aria-selected',mode==='finder');$('tabS').setAttribute('aria-selected',mode==='scorer');$('tabP').setAttribute('aria-selected',mode==='practice');$('tabC').setAttribute('aria-selected',mode==='convert');if(mode==='convert')try{cxRender()}catch(e){}if(mode==='practice')try{prSync()}catch(e){}
  if(phase==='play'||phase==='ready'||phase==='paused'){if(runMode!==mode){phase='idle';tg=null;blocks=[];try{document.exitPointerLock()}catch(e){}}}
  if(phase==='done'&&runMode!==mode)phase='idle'}
-const route=()=>{const hs=(location.hash||'#finder').slice(1);if(hs==='finder'||hs==='scorer'||hs==='practice')setMode(hs);else setMode(mode)};
+const route=()=>{const hs=(location.hash||'#finder').slice(1);if(hs==='finder'||hs==='scorer'||hs==='practice'||hs==='convert')setMode(hs);else setMode(mode)};
 window.addEventListener('hashchange',route);
 
 let sc=store.get('scorerCfg',{game:cfg.game,sens:cfg.sens,dpi:cfg.dpi,mouse:cfg.mouse||''});
@@ -1078,6 +1093,30 @@ $('prClear').onclick=()=>{const b=$('prClear');if(b.dataset.sure!=='1'){b.datase
 $('prToScore').onclick=()=>{const r=prLast;if(!r)return;const G=GAMES[r.game];sc.game=r.game;sc.dpi=r.dpi;sc.sens=+(+r.sens).toFixed(G.dp);
  $('scGame').value=sc.game;$('scDpi').value=sc.dpi;$('scSens').value=sc.sens;store.set('scorerCfg',sc);readSc();fovUI(sc.game,$('scFov'),'scFovNote');$('lbGame').value=sc.game;renderLb();location.hash='#scorer';window.scrollTo({top:0,behavior:'smooth'})};
 {const qg=new URLSearchParams(location.search).get('game');if(qg&&GAMES[qg])for(const id of ['game','scGame','prGame']){const el=$(id);if(el&&el.value!==qg){el.value=qg;el.dispatchEvent(new Event('change'))}}}
+const cx=(()=>{let c=store.get('convCfg',null);if(c&&GAMES[c.game])return c;
+ const last=saved.slice().reverse().find(r=>r&&r.rec>0&&GAMES[r.gid]);
+ if(last){const g=GAMES[last.gid];return{game:last.gid,sens:+last.rec.toFixed(g.dp+1),x:last.rec,xg:last.gid,dpi:last.dpi||cfg.dpi}}
+ return{game:cfg.game,sens:cfg.sens,dpi:cfg.dpi}})();
+$('cxGame').innerHTML=Object.entries(GAMES).map(([k,g])=>`<option value="${k}">${g.n}</option>`).join('');
+const cxBase=()=>cx.x>0&&cx.xg===cx.game?cx.x:cx.sens;
+function cxFill(){const G=GAMES[cx.game];$('cxGame').value=cx.game;$('cxSens').value=+cxBase().toFixed(G.dp);$('cxSens').step=G.dp>=3?0.001:G.dp===2?0.01:0.1;$('cxDpi').value=cx.dpi}
+function cxRender(){const G=GAMES[cx.game],b=cxBase(),d=cx.dpi;
+ $('cxCm').textContent=b>0&&d>0?cm360(G.yaw,b,d).toFixed(1):'';
+ $('cxOut').innerHTML=b>0?Object.entries(GAMES).map(([k,g])=>{const v=b*G.yaw/g.yaw;return`<tr data-k="${k}" tabindex="0"${k===cx.game?' class="cur"':''}><td>${g.n}</td><td class="n">${fmt(v,g.dp)}${g.u||''}</td></tr>`}).join(''):''}
+function readCx(){const s=parseFloat($('cxSens').value),d=parseFloat($('cxDpi').value),ng=$('cxGame').value;
+ const v=swapSens(cx,ng,s);if(v!==null){$('cxSens').value=v;$('cxSens').step=GAMES[ng].dp>=3?0.001:GAMES[ng].dp===2?0.01:0.1}
+ cx.game=ng;if(d>=100)cx.dpi=d;store.set('convCfg',cx);cxRender()}
+$('cxGame').onchange=readCx;for(const k of ['cxSens','cxDpi']){$(k).oninput=readCx;$(k).onchange=readCx}
+function cxPick(k){if(!GAMES[k]||k===cx.game)return;const b=cxBase()*GAMES[cx.game].yaw/GAMES[k].yaw;cx.game=k;cx.x=b;cx.xg=k;cx.sens=+b.toFixed(GAMES[k].dp+1);store.set('convCfg',cx);cxFill();cxRender()}
+$('cxOut').onclick=e=>{const tr=e.target.closest('tr[data-k]');if(tr)cxPick(tr.dataset.k)};
+$('cxOut').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){const tr=e.target.closest('tr[data-k]');if(tr){e.preventDefault();cxPick(tr.dataset.k);const n=$('cxOut').querySelector(`tr[data-k="${tr.dataset.k}"]`);if(n)n.focus()}}};
+$('cxScore').onclick=()=>{const g=cx.game,b=cxBase();if(!(b>0))return;sc.game=g;sc.x=b;sc.xg=g;sc.sens=+b.toFixed(GAMES[g].dp+1);if(cx.dpi>=100)sc.dpi=cx.dpi;
+ $('scGame').value=g;$('scDpi').value=sc.dpi;$('scSens').value=+b.toFixed(GAMES[g].dp);store.set('scorerCfg',sc);readSc();fovUI(g,$('scFov'),'scFovNote');$('lbGame').value=g;renderLb();location.hash='#scorer';window.scrollTo({top:0,behavior:'smooth'})};
+$('cxPractice').onclick=()=>{const g=cx.game,b=cxBase();if(!(b>0))return;pc.game=g;pc.x=b;pc.xg=g;pc.sens=+b.toFixed(GAMES[g].dp);if(cx.dpi>=100)pc.dpi=cx.dpi;store.set('practiceCfg',pc);location.hash='#practice';window.scrollTo({top:0,behavior:'smooth'})};
+$('cxCopy').onclick=async()=>{const G=GAMES[cx.game],b=cxBase();if(!(b>0))return;
+ const t=`My sens on SensDial (${G.n} ${fmt(b,G.dp)}${G.u||''} at ${cx.dpi} DPI, ${cm360(G.yaw,b,cx.dpi).toFixed(1)} cm/360):\n`+Object.values(GAMES).map(g=>`${g.n}: ${fmt(b*G.yaw/g.yaw,g.dp)}${g.u||''}`).join('\n');
+ let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}$('cxMsg').textContent=ok?'Copied.':'Copying is blocked here. Select the table and copy it instead.';setTimeout(()=>$('cxMsg').textContent='',3000)};
+cxFill();cxRender();
 prSync();renderPrHist();route();
 
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
@@ -1090,7 +1129,7 @@ if(window.matchMedia&&matchMedia('(pointer: coarse)').matches&&!matchMedia('(any
 document.addEventListener('pointerlockerror',()=>{$('status').textContent='Your browser blocked mouse capture. Click inside the range again; if it keeps failing, open SensDial in its own browser tab.'});
 $('quit').onclick=()=>{if(runMode==='practice'&&running()){prEnd();return}phase='idle';tg=null;blocks=[];bi=0;si=0;fi=0;pausedAt=0;try{document.exitPointerLock()}catch(e){}exitFS()};
 setInterval(()=>{$('quit').hidden=!(phase==='play'||phase==='ready'||phase==='paused');const qt=runMode==='practice'?'End session':'Quit run';if($('quit').textContent!==qt)$('quit').textContent=qt},250);
-const SITE='https://officialgbnbhg.github.io/SensDial/',VER='1.14.1',KOFI='https://ko-fi.com/officialgb';
+const SITE='https://officialgbnbhg.github.io/SensDial/',VER='1.15',KOFI='https://ko-fi.com/officialgb';
 // ---- update check: only the downloaded single-file copy (the installed app and the site update by themselves)
 const verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 async function checkUpdate(){
@@ -1160,7 +1199,7 @@ $('copyRes').onclick=()=>{if(!result)return;const G=result.G,d=result.dpi;
  copyText(lines.join('\n')+'\nFind yours: '+SITE,$('saveMsg'),'Result copied. Paste it anywhere.')};
 $('copyScore').onclick=()=>{if(!lastRun)return;const G=GAMES[lastRun.game];
  copyText(`I scored ${lastRun.score}/1000 in SensDial at ${fmt(lastRun.sens,G.dp)}${G.u||''} ${G.n.split(' (')[0]} sens (${lastRun.dpi} DPI, ${cm360(G.yaw,lastRun.sens,lastRun.dpi).toFixed(1)} cm/360). Flicks ${Math.round(lastRun.F.pts)}, micro ${Math.round(lastRun.M.pts)}, tracking ${Math.round(lastRun.T.pts)}. Try to beat it: ${SITE}`,$('copyScMsg'),'Score copied. Paste it anywhere.')};
-const BK=['flickCfg','flickRuns','scorerCfg','scoreRuns','practiceCfg','practiceRuns'];
+const BK=['flickCfg','flickRuns','scorerCfg','scoreRuns','practiceCfg','practiceRuns','convCfg'];
 $('bkOut').onclick=()=>{const o={app:'sensdial',v:1};for(const k of BK)o[k]=store.get(k,null);$('bkText').value=JSON.stringify(o);$('bkMsg').textContent='Backup created. Press Copy, then paste it into SensDial on the other computer.'};
 $('bkCopy').onclick=()=>{const t=$('bkText').value;if(!t){$('bkMsg').textContent='Press Create backup first.';return}copyText(t,$('bkMsg'),'Copied.')};
 $('bkIn').onclick=()=>{let o;try{o=JSON.parse($('bkText').value)}catch(e){$('bkMsg').textContent='That text isn\'t a SensDial backup.';return}
