@@ -350,7 +350,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <p class="tiny" id="bkMsg" aria-live="polite"></p>
  </div>
 </section>
-<footer><div class="wrap">SensDial v1.14 · <a href="https://officialgbnbhg.github.io/SensDial/patch-notes.html" target="_blank" rel="noopener">Patch notes</a> · <a href="#" data-fb="footer" target="_blank" rel="noopener">Send feedback</a><a href="#" data-kofi hidden target="_blank" rel="noopener"> · Support on Ko-fi</a> · conversions keep your cm/360 the same across games · data stays in your browser</div></footer>
+<footer><div class="wrap">SensDial v1.14.1 · <a href="https://officialgbnbhg.github.io/SensDial/patch-notes.html" target="_blank" rel="noopener">Patch notes</a> · <a href="#" data-fb="footer" target="_blank" rel="noopener">Send feedback</a><a href="#" data-kofi hidden target="_blank" rel="noopener"> · Support on Ko-fi</a> · conversions keep your cm/360 the same across games · data stays in your browser</div></footer>
 
 <script>
 {
@@ -397,8 +397,11 @@ const fmt=(v,dp)=>v.toFixed(dp);
 let cfg=store.get('flickCfg',{game:'val',sens:0.35,dpi:800,mouse:'',mode:'wide'});
 $('game').innerHTML=Object.entries(GAMES).map(([k,g])=>`<option value="${k}">${g.n}</option>`).join('');
 for(const k of ['game','sens','dpi','mouse','mode'])$(k).value=cfg[k];
+function swapSens(o,ng,s){const og=o.game,keep=o.x>0&&o.xg===og&&+o.x.toFixed(GAMES[og].dp)===s;
+ if(ng!==og&&s>0){const c=(keep?o.x:s)*GAMES[og].yaw/GAMES[ng].yaw;o.x=c;o.xg=ng;o.sens=+c.toFixed(GAMES[ng].dp+1);return +c.toFixed(GAMES[ng].dp)}
+ if(s>0&&!keep){o.sens=s;o.x=s;o.xg=og}return null}
 function readCfg(){const s=parseFloat($('sens').value),d=parseFloat($('dpi').value);
- const ng=$('game').value;if(ng!==cfg.game&&GAMES[cfg.game]&&s>0){const c=s*GAMES[cfg.game].yaw/GAMES[ng].yaw;cfg.sens=+c.toFixed(GAMES[ng].dp+1);$('sens').value=+c.toFixed(GAMES[ng].dp)}else if(s>0)cfg.sens=s;cfg.game=ng;if(d>=100)cfg.dpi=d;cfg.mouse=$('mouse').value.trim();cfg.mode=$('mode').value;store.set('flickCfg',cfg)}
+ const ng=$('game').value;if(GAMES[cfg.game]){const v=swapSens(cfg,ng,s);if(v!==null)$('sens').value=v}cfg.game=ng;if(d>=100)cfg.dpi=d;cfg.mouse=$('mouse').value.trim();cfg.mode=$('mode').value;store.set('flickCfg',cfg)}
 for(const k of ['game','sens','dpi','mouse','mode'])$(k).onchange=readCfg;
 function fovUI(gid,inp,note){const f=FOVS[gid]||FOVS.val;inp.disabled=!!f.fixed;inp.min=f.min||'';inp.max=f.max||'';inp.value=+fovVal(gid).toFixed(f.fixed?0:1);
  $(note).textContent=f.note+(f.v||f.h43?` That's ${Math.round(fovH(gid))}° horizontal on a 16:9 screen.`:'')+' The range is drawn at this field of view, so targets look as far away as they do in game.'}
@@ -841,7 +844,7 @@ function refineAt(gid,dpi,mouse,rec){const G=GAMES[gid]||GAMES.val;cfg.game=gid;
 $('refine').onclick=()=>{if(!result)return;refineAt(result.gid,result.dpi,result.mouse,result.rec)};
 
 let saved=store.get('flickRuns',[]);
-const pack=r=>({fov:r.fov,prof:r.prof,lo:r.lo,hi:r.hi,hw:r.hw,sig:r.sig,raw:r.raw,ver:'1.14',fconf:r.fconf,agree:r.agree,sc:r.sc,skipped:r.skipped,mlf:r.mlf,mqf:r.mqf,tqf:r.tqf,gid:r.gid,dpi:r.dpi,mouse:r.mouse,d:r.d,lf:r.lf,qf:r.qf,x0:r.x0,xb:r.xb,xm:r.xm,rec:r.rec,conf:r.conf,edge:r.edge,over:r.over,under:r.under,mt:r.mt,acc:r.acc,drift:r.drift,
+const pack=r=>({fov:r.fov,prof:r.prof,lo:r.lo,hi:r.hi,hw:r.hw,sig:r.sig,raw:r.raw,ver:'1.14.1',fconf:r.fconf,agree:r.agree,sc:r.sc,skipped:r.skipped,mlf:r.mlf,mqf:r.mqf,tqf:r.tqf,gid:r.gid,dpi:r.dpi,mouse:r.mouse,d:r.d,lf:r.lf,qf:r.qf,x0:r.x0,xb:r.xb,xm:r.xm,rec:r.rec,conf:r.conf,edge:r.edge,over:r.over,under:r.under,mt:r.mt,acc:r.acc,drift:r.drift,
  bs:r.bs.map(b=>({sens:b.sens,x:b.x,os:b.os,eff:b.eff,acc:b.acc,over:b.over,under:b.under,on:b.on,bal:b.bal,mos:b.mos,meff:b.meff,macc:b.macc,ton:b.ton,terr:b.terr,tbias:b.tbias})),
  all:r.all.map(f=>({k:f.k,os:+f.os.toFixed(2),rel:+f.rel.toFixed(2),perp:+f.perp.toFixed(2),mt:Math.round(f.mt),miss:f.miss,hit:f.hit,cls:f.cls}))});
 const unpack=(s)=>({...s.full,G:GAMES[s.full.gid]||GAMES.val,savedId:s.id});
@@ -901,7 +904,7 @@ $('lbGame').innerHTML=Object.entries(GAMES).map(([k,g])=>`<option value="${k}">$
 for(const k of ['game','sens','dpi','mouse'])$('sc'+k[0].toUpperCase()+k.slice(1)).value=sc[k];
 $('lbGame').value=sc.game;
 function readSc(){const s=parseFloat($('scSens').value),d=parseFloat($('scDpi').value);const ng=$('scGame').value;
- if(ng!==sc.game&&s>0){const c=s*GAMES[sc.game].yaw/GAMES[ng].yaw;sc.sens=+c.toFixed(GAMES[ng].dp+1);$('scSens').value=+c.toFixed(GAMES[ng].dp);$('lbGame').value=ng;renderLb()}else if(s>0)sc.sens=s;
+ {const v=swapSens(sc,ng,s);if(v!==null){$('scSens').value=v;$('lbGame').value=ng;renderLb()}}
  sc.game=ng;if(d>=100)sc.dpi=d;sc.mouse=$('scMouse').value.trim();store.set('scorerCfg',sc);
  const G=GAMES[sc.game];$('scCm').textContent=cm360(G.yaw,sc.sens,sc.dpi).toFixed(1)}
 for(const k of ['scGame','scSens','scDpi','scMouse'])$(k).onchange=readSc;
@@ -1010,7 +1013,7 @@ $('prGame').innerHTML=Object.entries(GAMES).map(([k,g])=>`<option value="${k}">$
 function prSync(){$('prGame').value=pc.game;$('prSens').value=pc.sens;$('prDpi').value=pc.dpi;$('prDrill').value=pc.drill;$('prLen').value=String(pc.len);fovUI(pc.game,$('prFov'),'prFovNote');prCmUI();prRecUI()}
 function prCmUI(){const G=GAMES[pc.game];$('prCm').textContent=`${cm360(G.yaw,pc.sens,pc.dpi).toFixed(1)} cm/360.`}
 function readPr(){const s=parseFloat($('prSens').value),d=parseFloat($('prDpi').value),ng=$('prGame').value;
- if(ng!==pc.game&&s>0){const c=s*GAMES[pc.game].yaw/GAMES[ng].yaw;pc.sens=+c.toFixed(GAMES[ng].dp+1);$('prSens').value=+c.toFixed(GAMES[ng].dp)}else if(s>0)pc.sens=s;
+ {const v=swapSens(pc,ng,s);if(v!==null)$('prSens').value=v}
  pc.game=ng;if(d>=100)pc.dpi=d;pc.drill=$('prDrill').value;pc.len=+$('prLen').value;store.set('practiceCfg',pc);prCmUI()}
 for(const k of ['prGame','prSens','prDpi','prDrill','prLen'])$(k).onchange=readPr;
 $('prGame').addEventListener('change',()=>fovUI(pc.game,$('prFov'),'prFovNote'));
@@ -1087,7 +1090,7 @@ if(window.matchMedia&&matchMedia('(pointer: coarse)').matches&&!matchMedia('(any
 document.addEventListener('pointerlockerror',()=>{$('status').textContent='Your browser blocked mouse capture. Click inside the range again; if it keeps failing, open SensDial in its own browser tab.'});
 $('quit').onclick=()=>{if(runMode==='practice'&&running()){prEnd();return}phase='idle';tg=null;blocks=[];bi=0;si=0;fi=0;pausedAt=0;try{document.exitPointerLock()}catch(e){}exitFS()};
 setInterval(()=>{$('quit').hidden=!(phase==='play'||phase==='ready'||phase==='paused');const qt=runMode==='practice'?'End session':'Quit run';if($('quit').textContent!==qt)$('quit').textContent=qt},250);
-const SITE='https://officialgbnbhg.github.io/SensDial/',VER='1.14',KOFI='https://ko-fi.com/officialgb';
+const SITE='https://officialgbnbhg.github.io/SensDial/',VER='1.14.1',KOFI='https://ko-fi.com/officialgb';
 // ---- update check: only the downloaded single-file copy (the installed app and the site update by themselves)
 const verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 async function checkUpdate(){
