@@ -1,5 +1,5 @@
 // SensDial service worker: lets the installed app open and run offline.
-const CACHE='sensdial-v19';
+const CACHE='sensdial-v20';
 const SHELL=['./','index.html','app.html','manifest.webmanifest','icon.svg','icon-maskable.svg','patch-notes.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
