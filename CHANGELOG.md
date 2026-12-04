@@ -4,6 +4,10 @@ SensDial was called Sens Lab until v1.8 and briefly TrueSens until v1.9.
 
 Every update, newest first. Also on the site: https://officialgbnbhg.github.io/SensDial/patch-notes.html
 
+## v1.15: Converter tab (December 4, 2026)
+- New Converter tab in the app (`#convert`): source game, sens and DPI → same-feel sens for all 13 games plus cm/360. Click a row to convert from that game (exact value kept via `x`/`xg`). Score this sens / Practice at this sens / Copy all buttons. Settings saved as `convCfg`; starts from the latest saved Sens finder result if there is one.
+- The phone notice's "convert your sens" link now opens the in-app Converter.
+
 ## v1.14.1: Exact sens when switching games (December 4, 2026)
 - Sens finder, Sens scorer and Practice now keep the unrounded sens (`x`, with the game it belongs to in `xg`) and convert from it when you switch games, instead of from the rounded value in the box. Fixes drift across several switches (e.g. Valorant 0.2 → CS2 → Arena Breakout → Destiny 2 → Valorant came back as 0.207; now 0.2).
 - A typed value still becomes the new base. Older saved settings work unchanged.
