@@ -9,6 +9,7 @@ _Formerly Sens Lab (and briefly TrueSens). Renamed because other sensitivity too
 - **Sens finder:** five blind sets of flicks, micro-adjusts and tracking that recommend a sens for your game.
 - **Sens scorer:** a 90-second scored run to compare sens values head to head, with a progress chart over time.
 - **Practice:** an endless range at any sens to warm up or get used to a new sens, with live stats and a summary of each session.
+- **Converter:** enter your sens in one game and get the same feel in all the others, with cm/360. Click any game to convert from it, or send the result straight to the Sens scorer or Practice.
 - Works in Chrome or Edge on a computer with a mouse. Install it as an app from the site, or download the single-file version to play offline.
 
 Everything runs in your browser. No accounts, and your results never leave it. The website counts page visits with [GoatCounter](https://www.goatcounter.com/) (no cookies, no personal data); downloaded copies don't count anything.
