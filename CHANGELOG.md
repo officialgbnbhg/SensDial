@@ -4,6 +4,10 @@ SensDial was called Sens Lab until v1.8 and briefly TrueSens until v1.9.
 
 Every update, newest first. Also on the site: https://officialgbnbhg.github.io/SensDial/patch-notes.html
 
+## v1.14.1: Exact sens when switching games (December 4, 2026)
+- Sens finder, Sens scorer and Practice now keep the unrounded sens (`x`, with the game it belongs to in `xg`) and convert from it when you switch games, instead of from the rounded value in the box. Fixes drift across several switches (e.g. Valorant 0.2 → CS2 → Arena Breakout → Destiny 2 → Valorant came back as 0.207; now 0.2).
+- A typed value still becomes the new base. Older saved settings work unchanged.
+
 ## v1.14: Arena Breakout: Infinite added (December 2, 2026)
 - Arena Breakout: Infinite in the Sens finder, Sens scorer, Practice and converter (13 games). Sens scale 0.1024 degrees per count at sens 1 (hipfire Mouse Sensitivity, 0.10 to 4.00, 2 decimals), standard target profile, weights 40% flicks / 30% micro-adjusts / 30% tracking.
 - Field of view: horizontal, 60 to 110, default 90.
