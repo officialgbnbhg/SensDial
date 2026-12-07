@@ -365,7 +365,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <p class="tiny" id="bkMsg" aria-live="polite"></p>
  </div>
 </section>
-<footer><div class="wrap">SensDial v1.15 · <a href="https://officialgbnbhg.github.io/SensDial/patch-notes.html" target="_blank" rel="noopener">Patch notes</a> · <a href="#" data-fb="footer" target="_blank" rel="noopener">Send feedback</a><a href="#" data-kofi hidden target="_blank" rel="noopener"> · Support on Ko-fi</a> · conversions keep your cm/360 the same across games · data stays in your browser</div></footer>
+<footer><div class="wrap">SensDial v1.15.1 · <a href="https://officialgbnbhg.github.io/SensDial/patch-notes.html" target="_blank" rel="noopener">Patch notes</a> · <a href="#" data-fb="footer" target="_blank" rel="noopener">Send feedback</a><a href="#" data-kofi hidden target="_blank" rel="noopener"> · Support on Ko-fi</a> · conversions keep your cm/360 the same across games · data stays in your browser</div></footer>
 
 <script>
 {
@@ -859,7 +859,7 @@ function refineAt(gid,dpi,mouse,rec){const G=GAMES[gid]||GAMES.val;cfg.game=gid;
 $('refine').onclick=()=>{if(!result)return;refineAt(result.gid,result.dpi,result.mouse,result.rec)};
 
 let saved=store.get('flickRuns',[]);
-const pack=r=>({fov:r.fov,prof:r.prof,lo:r.lo,hi:r.hi,hw:r.hw,sig:r.sig,raw:r.raw,ver:'1.15',fconf:r.fconf,agree:r.agree,sc:r.sc,skipped:r.skipped,mlf:r.mlf,mqf:r.mqf,tqf:r.tqf,gid:r.gid,dpi:r.dpi,mouse:r.mouse,d:r.d,lf:r.lf,qf:r.qf,x0:r.x0,xb:r.xb,xm:r.xm,rec:r.rec,conf:r.conf,edge:r.edge,over:r.over,under:r.under,mt:r.mt,acc:r.acc,drift:r.drift,
+const pack=r=>({fov:r.fov,prof:r.prof,lo:r.lo,hi:r.hi,hw:r.hw,sig:r.sig,raw:r.raw,ver:'1.15.1',fconf:r.fconf,agree:r.agree,sc:r.sc,skipped:r.skipped,mlf:r.mlf,mqf:r.mqf,tqf:r.tqf,gid:r.gid,dpi:r.dpi,mouse:r.mouse,d:r.d,lf:r.lf,qf:r.qf,x0:r.x0,xb:r.xb,xm:r.xm,rec:r.rec,conf:r.conf,edge:r.edge,over:r.over,under:r.under,mt:r.mt,acc:r.acc,drift:r.drift,
  bs:r.bs.map(b=>({sens:b.sens,x:b.x,os:b.os,eff:b.eff,acc:b.acc,over:b.over,under:b.under,on:b.on,bal:b.bal,mos:b.mos,meff:b.meff,macc:b.macc,ton:b.ton,terr:b.terr,tbias:b.tbias})),
  all:r.all.map(f=>({k:f.k,os:+f.os.toFixed(2),rel:+f.rel.toFixed(2),perp:+f.perp.toFixed(2),mt:Math.round(f.mt),miss:f.miss,hit:f.hit,cls:f.cls}))});
 const unpack=(s)=>({...s.full,G:GAMES[s.full.gid]||GAMES.val,savedId:s.id});
@@ -967,17 +967,19 @@ function renderScore(){
   +part('Tracking',r.T.pts,r.w[2],`${Math.round(r.T.on)}% of the time on target${isFinite(r.T.err)?' · '+r.T.err.toFixed(1)+'° average distance':''}`)
   +`<p class="tiny" style="margin:12px 0 0">Each part is scored out of 100, then weighted for ${G.n.split(' (')[0]} and multiplied by 10, so the total is out of 1000. Flick and micro points come from speed (70%) and landing the first movement inside the target (30%), minus 10 per missed click. Tracking points are the share of time on target.</p>`;
 }
+function lbTie(a,b){if(a.n<3||b.n<3)return false;const v=x=>{const m=mean(x);return x.reduce((t,y)=>t+(y-m)**2,0)/(x.length-1)};
+ const sd=Math.max(Math.sqrt(((a.n-1)*v(a.s)+(b.n-1)*v(b.s))/(a.n+b.n-2)),0.03*(a.avg+b.avg)/2);return a.avg-b.avg<2*sd*Math.sqrt(1/a.n+1/b.n)}
 function renderLb(){
  const g=$('lbGame').value,G=GAMES[g],runs=scRuns.filter(r=>r.game===g),groups={};
  for(const r of runs)(groups[r.key]=groups[r.key]||[]).push(r);
- const rows=Object.values(groups).map(a=>{const s=a.map(r=>r.score);const kp=a[0].key.split('|');return{old:!kp.includes('c2'),fov:(kp.find(x=>x[0]==='f')||'').slice(1),key:a[0].key,sens:a[0].sens,dpi:a[0].dpi,n:a.length,avg:mean(s),best:Math.max(...s),spread:a.length>1?Math.max(...s)-Math.min(...s):null,
+ const rows=Object.values(groups).map(a=>{const s=a.map(r=>r.score);const kp=a[0].key.split('|');return{s,old:!kp.includes('c2'),fov:(kp.slice(1).find(x=>/^f[0-9.]+$/.test(x))||'').slice(1),key:a[0].key,sens:a[0].sens,dpi:a[0].dpi,n:a.length,avg:mean(s),best:Math.max(...s),spread:a.length>1?Math.max(...s)-Math.min(...s):null,
   F:mean(a.map(r=>r.F.pts)),M:mean(a.map(r=>r.M.pts)),T:mean(a.map(r=>r.T.pts))}}).sort((a,b)=>b.avg-a.avg);
  if(!rows.length){$('lbBars').innerHTML='';$('lb').innerHTML=`<tr><td colspan="9" class="mute">No scored runs for ${esc(G.n)} yet.</td></tr>`;}
  else{
-  const mx=Math.max(...rows.map(r=>r.best),1),lead=rows.find(r=>r.n>=3);
+  const mx=Math.max(...rows.map(r=>r.best),1),lead=rows.find(r=>r.n>=3),tied=lead?rows.filter(r=>r!==lead&&lbTie(lead,r)):[],tset=new Set(tied);
   $('lbBars').innerHTML=rows.slice(0,8).map((r,i)=>`<div class="lbrow${i===0?' lead':''}"><span class="num" style="font-weight:600">${fmt(r.sens,G.dp)}${G.u||''}${new Set(rows.map(x=>x.dpi)).size>1?` <span class="tiny">@${esc(r.dpi)}</span>`:''}</span><div class="tr"><i style="width:${r.avg/mx*100}%"></i></div><span class="num" style="text-align:right;font-weight:600">${Math.round(r.avg)}</span></div>`).join('')
-   +`<p class="tiny" style="margin-top:6px">${lead?`Best average with 3 or more runs: ${fmt(lead.sens,G.dp)}${G.u||''} (${Math.round(lead.avg)}).`:'Play 3 or more runs at a sens to give it a reliable average.'}${rows.length>1&&rows[0].n>=3&&rows[1].n>=3&&rows[0].avg-rows[1].avg<(Math.max(rows[0].spread||0,rows[1].spread||0))/2?' The top two are close enough that the gap could be normal run-to-run variation.':''}</p>`;
-  $('lb').innerHTML=rows.map((r,i)=>`<tr><td><b class="num">${fmt(r.sens,G.dp)}${G.u||''}</b>${i===0?' <span class="tiny">top</span>':''}${r.fov?` <span class="tiny">FOV ${esc(r.fov)}</span>`:''}${r.old?' <span class="tiny">(old course, before v1.5)</span>':''}</td><td class="n">${esc(r.dpi)}</td><td class="n">${cm360(G.yaw,r.sens,r.dpi).toFixed(1)}</td><td class="n">${r.n}</td><td class="n">${Math.round(r.avg)}</td><td class="n">${r.best}</td><td class="n">${r.spread==null?'–':'±'+Math.round(r.spread/2)}</td><td class="n" style="font-size:15px">${Math.round(r.F)} / ${Math.round(r.M)} / ${Math.round(r.T)}</td><td class="n"><button data-sc="${esc(r.key)}">Play</button></td></tr>`).join('')}
+   +`<p class="tiny" style="margin-top:6px">${lead?`Best average with 3 or more runs: ${fmt(lead.sens,G.dp)}${G.u||''} (${Math.round(lead.avg)}).`:'Play 3 or more runs at a sens to give it a reliable average.'}${lead&&tied.length?` ${tied.map(r=>fmt(r.sens,G.dp)+(G.u||'')).join(tied.length>2?', ':' and ').replace(/, ([^,]*)$/,' and $1')} ${tied.length>1?'are':'is'} effectively tied with it: the ${tied.length>1?'gaps are':'gap is'} within normal run-to-run variation. Pick the one that feels best in game, or play a few more runs of each on another day to separate them.`:lead&&rows.some(r=>r!==lead&&r.n>=3)?' It is ahead of the others by more than normal run-to-run variation.':''}</p>`;
+  $('lb').innerHTML=rows.map((r,i)=>`<tr><td><b class="num">${fmt(r.sens,G.dp)}${G.u||''}</b>${i===0?' <span class="tiny">top</span>':tset.has(r)?' <span class="tiny">tied</span>':''}${r.fov?` <span class="tiny">FOV ${esc(r.fov)}</span>`:''}${r.old?' <span class="tiny">(old course, before v1.5)</span>':''}</td><td class="n">${esc(r.dpi)}</td><td class="n">${cm360(G.yaw,r.sens,r.dpi).toFixed(1)}</td><td class="n">${r.n}</td><td class="n">${Math.round(r.avg)}</td><td class="n">${r.best}</td><td class="n">${r.spread==null?'–':'±'+Math.round(r.spread/2)}</td><td class="n" style="font-size:15px">${Math.round(r.F)} / ${Math.round(r.M)} / ${Math.round(r.T)}</td><td class="n"><button data-sc="${esc(r.key)}">Play</button></td></tr>`).join('')}
  const rec=scRuns.slice().reverse().filter(r=>r.game===g).slice(0,15);
  $('scHist').innerHTML=rec.length?rec.map(r=>`<tr><td>${esc(r.d)}</td><td class="num">${fmt(r.sens,G.dp)}${G.u||''} <span class="tiny">@${esc(r.dpi)}</span></td><td>${esc(r.mouse||'')}</td><td class="n">${r.score}</td><td class="n">${Math.round(r.F.pts)}</td><td class="n">${Math.round(r.M.pts)}</td><td class="n">${Math.round(r.T.pts)}</td><td class="n"><button data-delrun="${r.id}" aria-label="Delete run">✕</button></td></tr>`).join('')
   :`<tr><td colspan="8" class="mute">No runs yet.</td></tr>`;
@@ -1010,7 +1012,7 @@ function renderProgress(){
  else note+=` After ${10-runs.length} more run${10-runs.length===1?'':'s'}, this compares your first 5 runs with your latest 5.`;
  $('pgNote').textContent=note;
 }
-$('lb').onclick=e=>{const b=e.target.closest('button[data-sc]');if(!b)return;const [g,d,s]=b.dataset.sc.split('|'),ff=b.dataset.sc.split('|').find(x=>x[0]==='f');if(ff)setFov(g,+ff.slice(1));
+$('lb').onclick=e=>{const b=e.target.closest('button[data-sc]');if(!b)return;const [g,d,s]=b.dataset.sc.split('|'),ff=b.dataset.sc.split('|').slice(1).find(x=>/^f[0-9.]+$/.test(x));if(ff)setFov(g,+ff.slice(1));
  sc.game=g;sc.dpi=+d;sc.sens=+s;$('scGame').value=g;$('scDpi').value=d;$('scSens').value=+(+s).toFixed(GAMES[g].dp);store.set('scorerCfg',sc);readSc();fovUI(g,$('scFov'),'scFovNote');stage.scrollIntoView({behavior:'smooth',block:'center'});startScore()};
 $('scHist').onclick=e=>{const b=e.target.closest('button[data-delrun]');if(!b)return;
  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Delete?';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='✕'}},3000);return}
@@ -1129,7 +1131,7 @@ if(window.matchMedia&&matchMedia('(pointer: coarse)').matches&&!matchMedia('(any
 document.addEventListener('pointerlockerror',()=>{$('status').textContent='Your browser blocked mouse capture. Click inside the range again; if it keeps failing, open SensDial in its own browser tab.'});
 $('quit').onclick=()=>{if(runMode==='practice'&&running()){prEnd();return}phase='idle';tg=null;blocks=[];bi=0;si=0;fi=0;pausedAt=0;try{document.exitPointerLock()}catch(e){}exitFS()};
 setInterval(()=>{$('quit').hidden=!(phase==='play'||phase==='ready'||phase==='paused');const qt=runMode==='practice'?'End session':'Quit run';if($('quit').textContent!==qt)$('quit').textContent=qt},250);
-const SITE='https://officialgbnbhg.github.io/SensDial/',VER='1.15',KOFI='https://ko-fi.com/officialgb';
+const SITE='https://officialgbnbhg.github.io/SensDial/',VER='1.15.1',KOFI='https://ko-fi.com/officialgb';
 // ---- update check: only the downloaded single-file copy (the installed app and the site update by themselves)
 const verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 async function checkUpdate(){
