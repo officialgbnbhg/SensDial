@@ -4,6 +4,10 @@ SensDial was called Sens Lab until v1.8 and briefly TrueSens until v1.9.
 
 Every update, newest first. Also on the site: https://officialgbnbhg.github.io/SensDial/patch-notes.html
 
+## v1.15.1: Clearer leaderboard ties (December 7, 2026)
+- Leaderboard tie check: pooled run-to-run SD (floored at 3% of the average, since 3 runs underestimate day-to-day swings); a sens with 3+ runs is "tied" with the leader when the gap is under 2 standard errors. Tied rows are tagged and listed in the note; otherwise the note says the leader is clearly ahead.
+- Fixed FOV parsing of leaderboard keys: the game id "fn" was read as a FOV, showing "FOV n" and making Play clear a custom Fortnite FOV.
+
 ## v1.15: Converter tab (December 4, 2026)
 - New Converter tab in the app (`#convert`): source game, sens and DPI → same-feel sens for all 13 games plus cm/360. Click a row to convert from that game (exact value kept via `x`/`xg`). Score this sens / Practice at this sens / Copy all buttons. Settings saved as `convCfg`; starts from the latest saved Sens finder result if there is one.
 - The phone notice's "convert your sens" link now opens the in-app Converter.
